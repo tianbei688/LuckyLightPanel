@@ -21,65 +21,49 @@
   <div id="app"></div>
   <script type="module" src="/src/main.ts"></script>
 <style>
-html, body, #app, h1, h2, h3, h4, h5, h6, p, span, div:not([class*="icon"]), button, input, label, .title, .desc, .card, .text {
+html, body {
+  background: url('https://cdn.66666.host/background/001.webp') no-repeat center center fixed !important;
+  background-size: cover !important;
+  min-height: 100vh;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
   font-family: "MiSans", "MiSans VF", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
 }
 
-html, body {
-  background: var(--bg-color, #f8f9fc);
-  overflow-x: hidden;
+#app, h1, h2, h3, h4, h5, h6, p, span, div:not([class*="icon"]), button, input, label, .title, .desc, .card, .text {
+  font-family: inherit !important;
 }
 
-/* 主容器不做动画，立即可见 */
-#app {
-  /* 可以加一点点整体padding/margin根据你的布局 */
-}
+/* 主内容区容器（不做动画，让背景立即可见） */
+#app { }
 
-/* ─── 所有服务项统一使用这个类 ─── */
+/* ─── 服务项从背景轻跳出（克制版） ─── */
 .service-item {
   opacity: 0;
-  transform: translateY(20px) scale(0.94);
-  animation: popFromBg 0.72s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-  animation-delay: var(--delay, 0.18s);
+  transform: translateY(18px) scale(0.96);
+  animation: popLight 0.68s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
+  animation-delay: var(--delay, 0.16s);
   will-change: opacity, transform;
 }
 
-/* 推荐：给每个服务项手动设置递增延迟（最自然） */
-.service-item:nth-child(1) { --delay: 0.18s; }
-.service-item:nth-child(2) { --delay: 0.26s; }
-.service-item:nth-child(3) { --delay: 0.34s; }
-.service-item:nth-child(4) { --delay: 0.42s; }
-.service-item:nth-child(5) { --delay: 0.50s; }
-.service-item:nth-child(6) { --delay: 0.58s; }
-/* 根据你的服务数量继续加... */
+/* 推荐：自动错落延迟（根据你的服务数量调整或继续加） */
+.service-item:nth-child(1) { --delay: 0.16s; }
+.service-item:nth-child(2) { --delay: 0.24s; }
+.service-item:nth-child(3) { --delay: 0.32s; }
+.service-item:nth-child(4) { --delay: 0.40s; }
+.service-item:nth-child(5) { --delay: 0.48s; }
+.service-item:nth-child(6) { --delay: 0.56s; }
+/* 如果服务项超过6个，继续往下加 ... */
 
-/* 或者如果你服务项很多，用 calc 自动递增（更省事） */
-/* 
-.service-item {
-  opacity: 0;
-  transform: translateY(20px) scale(0.94);
-  animation: popFromBg 0.72s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-  animation-delay: calc(0.08s + 0.09s * var(--index, 0));
-}
-*/
-
-/* ─── 轻跳出动画关键帧 ─── */
-@keyframes popFromBg {
-  0% {
-    opacity: 0;
-    transform: translateY(20px) scale(0.94);
-  }
-  60% {
-    opacity: 1;
-    transform: translateY(-4px) scale(1.02);   /* 轻微过冲，制造弹出感 */
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+/* 轻跳动画关键帧（不过冲、不弹簧） */
+@keyframes popLight {
+  0%   { opacity: 0;   transform: translateY(18px) scale(0.96); }
+  70%  { opacity: 1;   transform: translateY(-3px) scale(1.015); }  /* 轻微过冲 */
+  100% { opacity: 1;   transform: translateY(0)    scale(1);     }
 }
 
-/* ─── 交互悬停效果（保持不变） ─── */
+/* ─── 交互悬停效果 ─── */
 a,
 button,
 .card,
@@ -133,7 +117,7 @@ a:hover::after {
   opacity: 1;
 }
 
-/* ─── 底部备案条 ─── 轻延迟淡入 */
+/* ─── 底部备案条 ─── */
 .beian-footer {
   position: fixed !important;
   bottom: 0 !important;
@@ -156,7 +140,7 @@ a:hover::after {
   
   opacity: 0;
   animation: footerFade 0.8s ease-out forwards;
-  animation-delay: 0.6s;
+  animation-delay: 0.55s;
 }
 
 .beian-footer a {
@@ -168,7 +152,7 @@ a:hover::after {
   text-decoration: underline;
 }
 
-/* 暗色模式 */
+/* 暗色模式适配 */
 @media (prefers-color-scheme: dark) {
   .beian-footer {
     background: rgba(15,15,25,0.65) !important;
@@ -178,12 +162,16 @@ a:hover::after {
   .beian-footer a {
     color: #88ccff;
   }
-  a:hover, button:hover, .card:hover, .service-item:hover {
+  a:hover,
+  button:hover,
+  .card:hover,
+  .service-item:hover {
     box-shadow: 0 14px 40px -10px rgba(0,0,0,0.55),
                 0 6px 20px -6px rgba(0,0,0,0.4) !important;
   }
 }
 
+/* ─── 关键帧 ─── */
 @keyframes footerFade {
   to { opacity: 0.92; }
 }
