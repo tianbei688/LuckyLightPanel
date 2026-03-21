@@ -63,6 +63,102 @@
     color: #88ccff;
   }
 }
+html {
+  overflow-x: hidden;
+}
+
+body {
+  opacity: 0;
+  transform: translateY(12px);
+  animation: pageGentleIn 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: 80ms;
+}
+
+@keyframes pageGentleIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+a,
+button,
+.card,
+.icon,
+i.fa,
+.fa-solid,
+.fa-regular,
+.fa-brands,
+[class*="btn"],
+[class*="card"],
+[class*="link"] {
+  transition: all 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform, box-shadow, color, background-color, opacity;
+}
+
+a:hover,
+button:hover,
+.card:hover,
+[class*="btn"]:hover,
+[class*="card"]:hover {
+  transform: translateY(-3px) scale(1.028);
+  box-shadow: 0 12px 32px -8px rgba(0,0,0,0.14),
+              0 4px 16px -4px rgba(0,0,0,0.08) !important;
+}
+
+i.fa:hover,
+.fa-solid:hover,
+.fa-regular:hover,
+.fa-brands:hover,
+.icon:hover {
+  transform: translateY(-2px) scale(1.15) rotate(8deg);
+  color: var(--accent, #667eea) !important;
+}
+
+a {
+  position: relative;
+  text-decoration: none;
+}
+
+a::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 1.5px;
+  bottom: -2px;
+  left: 0;
+  background: currentColor;
+  transition: width 0.38s cubic-bezier(0.25, 0.8, 0.25, 1);
+  opacity: 0.6;
+}
+
+a:hover::after {
+  width: 100%;
+  opacity: 1;
+}
+
+.beian-footer｛
+  opacity: 0;
+  transform: translateY(30px);
+  animation: footerRise 1.4s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  animation-delay: 400ms;
+}
+
+@keyframes footerRise {
+  to {
+    opacity: 0.92;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  a:hover,
+  button:hover,
+  .card:hover {
+    box-shadow: 0 14px 40px -10px rgba(0,0,0,0.55),
+                0 6px 20px -6px rgba(0,0,0,0.4) !important;
+  }
+}
 </style>
 <div class="beian-footer" style="text-align:center; font-size:13px; color:#555 !important; line-height:1.8; white-space:normal !important; overflow:visible !important; width:100% !important; display:block !important;">
   ©2026 天北 | 
