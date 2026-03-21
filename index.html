@@ -27,62 +27,57 @@ html, body, #app, h1, h2, h3, h4, h5, h6, p, span, div:not([class*="icon"]), but
 
 html {
   overflow-x: hidden;
-  background: var(--bg-color, #f8f9fc); /* 如果有变量就用 */
+  background: var(--bg-color, #f8f9fc);
   opacity: 0;
-  animation: bgFadeIn 1.6s ease-out forwards;
+  animation: bgFadeIn 0.9s ease-out forwards;   /* 背景更快出现 */
 }
 
-/* ─── 页面整体进入 ─── */
+/* ─── 页面整体进入 ─── 只淡入 + 极轻微缩放（无位移） */
 body {
   opacity: 0;
-  transform: translateY(20px);
-  animation: pageSlideIn 1.5s cubic-bezier(0.23, 1, 0.32, 1) forwards;
-  animation-delay: 0.1s;
+  transform: scale(0.98);                      /* 轻微缩小后放大，增加呼吸感但不抬升 */
+  animation: pageFadeIn 0.95s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation-delay: 0.08s;
   will-change: opacity, transform;
 }
 
-/* ─── 主内容区（#app）延迟升起 ─── */
+/* ─── 主内容区（#app） ─── 更快淡入 */
 #app {
   opacity: 0;
-  transform: translateY(45px);
-  animation: contentRise 1.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  animation-delay: 0.4s;
+  transform: scale(0.97);
+  animation: contentFadeIn 0.9s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+  animation-delay: 0.22s;
   will-change: opacity, transform;
 }
 
-/* ─── 轻 stagger 错落出现（给卡片/链接/区块用） ─── 
-   使用方式：在你的 HTML 卡片上加 class="stagger-item" 和 style="--delay: 0.1s"（或 0.2s、0.3s 等）
-   或用 :nth-child 自动（见下面注释） */
+/* ─── 可选：轻 stagger 错落淡入（给卡片用，不抬升） ─── 
+   在 HTML 的卡片上加 class="stagger-item" 和 style="--delay: 0.3s" 等 */
 .stagger-item {
   opacity: 0;
-  transform: translateY(30px);
-  animation: itemStaggerUp 1s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
-  animation-delay: var(--delay, 0.5s); /* 默认 0.5s，可 inline 覆盖 */
+  animation: itemFadeIn 0.75s ease-out forwards;
+  animation-delay: var(--delay, 0.35s);
 }
 
 @keyframes bgFadeIn {
   to { opacity: 1; }
 }
 
-@keyframes pageSlideIn {
+@keyframes pageFadeIn {
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: scale(1);
   }
 }
 
-@keyframes contentRise {
+@keyframes contentFadeIn {
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: scale(1);
   }
 }
 
-@keyframes itemStaggerUp {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@keyframes itemFadeIn {
+  to { opacity: 1; }
 }
 
 /* ─── 交互过渡（悬停等，保持不变） ─── */
@@ -142,7 +137,7 @@ a:hover::after {
   opacity: 1;
 }
 
-/* ─── 底部备案条 ─── */
+/* ─── 底部备案条 ─── 更快出现，无抬升 */
 .beian-footer {
   position: fixed !important;
   bottom: 0 !important;
@@ -164,10 +159,9 @@ a:hover::after {
   z-index: 2147483647 !important;
   
   opacity: 0;
-  transform: translateY(50px);
-  animation: footerUp 1.4s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
-  animation-delay: 0.8s;
-  will-change: opacity, transform;
+  animation: footerFadeIn 0.85s ease-out forwards;
+  animation-delay: 0.45s;
+  will-change: opacity;
 }
 
 .beian-footer a {
@@ -196,11 +190,8 @@ a:hover::after {
 }
 
 /* ─── 关键帧 ─── */
-@keyframes footerUp {
-  to {
-    opacity: 0.92;
-    transform: translateY(0);
-  }
+@keyframes footerFadeIn {
+  to { opacity: 0.92; }
 }
 </style>
 <div class="beian-footer" style="text-align:center; font-size:13px; color:#555 !important; line-height:1.8; white-space:normal !important; overflow:visible !important; width:100% !important; display:block !important;">
