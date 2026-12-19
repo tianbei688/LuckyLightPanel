@@ -111,8 +111,11 @@ export const useNavStore = defineStore('nav', () => {
 
   // 计算属性：模块启用状态
   const sitesEnabled = computed(() => navConfig.value?.sitesEnabled !== false)
-  const dockerEnabled = computed(() => navConfig.value?.dockerEnabled === true)
-  const luckyServicesEnabled = computed(() => navConfig.value?.luckyServicesEnabled === true)
+  // Site-only build: ignore server flags for both monitoring modules.
+  const allowDocker = false
+  const allowLuckyServices = false
+  const dockerEnabled = computed(() => allowDocker && navConfig.value?.dockerEnabled === true)
+  const luckyServicesEnabled = computed(() => allowLuckyServices && navConfig.value?.luckyServicesEnabled === true)
 
   // 异步加载 JSON
   async function fetchJson<T>(url: string): Promise<T | null> {
@@ -134,8 +137,8 @@ export const useNavStore = defineStore('nav', () => {
       const results = await Promise.allSettled([
         fetchJson<NavConfig>(API.nav),
         fetchJson<SitesData>(API.sites),
-        fetchJson<DockerData>(API.docker),
-        fetchJson<LuckyServicesData>(API.luckyServices)
+        allowDocker ? fetchJson<DockerData>(API.docker) : Promise.resolve(null),
+        allowLuckyServices ? fetchJson<LuckyServicesData>(API.luckyServices) : Promise.resolve(null)
       ])
 
       // 解析结果
@@ -220,6 +223,7 @@ export const useNavStore = defineStore('nav', () => {
 
   // 加载 Docker 统计
   async function loadDockerStats() {
+    if (!dockerEnabled.value) return
     const data = await fetchJson<DockerStatsResponse>(API.dockerStats)
     if (data?.ret === 0 && data.stats) {
       const newStats = new Map<string, DockerStat>()
@@ -232,6 +236,7 @@ export const useNavStore = defineStore('nav', () => {
 
   // 开始 Docker 统计轮询
   function startDockerStatsPolling() {
+    if (!dockerEnabled.value) return
     stopDockerStatsPolling()
     loadDockerStats()
     dockerStatsTimer.value = setInterval(loadDockerStats, 5000)
@@ -247,6 +252,7 @@ export const useNavStore = defineStore('nav', () => {
 
   // 加载 Lucky 服务统计
   async function loadLuckyServicesStats() {
+    if (!luckyServicesEnabled.value) return
     const data = await fetchJson<LuckyServicesStatsResponse>(API.luckyServicesStats)
     if (data?.ret === 0 && data.stats) {
       const newStats = new Map<string, LuckyServiceStat>()
@@ -259,6 +265,7 @@ export const useNavStore = defineStore('nav', () => {
 
   // 开始 Lucky 服务统计轮询
   function startLuckyServicesStatsPolling() {
+    if (!luckyServicesEnabled.value) return
     stopLuckyServicesStatsPolling()
     loadLuckyServicesStats()
     luckyServicesStatsTimer.value = setInterval(loadLuckyServicesStats, 5000)
