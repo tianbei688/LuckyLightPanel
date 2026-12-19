@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, computed, watch, ref, provide } from 'vue'
+import { onMounted, onBeforeUnmount, computed, watch, ref, provide, nextTick } from 'vue'
 import { useNavStore } from '@/stores/nav'
 import { useConfigStore } from '@/stores/config'
 import type { TabType } from '@/types'
@@ -136,6 +136,83 @@ onMounted(async () => {
   // 检查当前标签页是否有效，无效则切换到第一个可用标签页
   ensureValidTab()
 })
+
+// ============================================
+// 顶部面板宽度同步
+// 左侧导航面板对齐下方搜索框，右侧时间面板对齐下方筛选控件组
+// ============================================
+let widthObserver: ResizeObserver | null = null
+let observedSearchBox: Element | null = null
+let observedFilterRight: Element | null = null
+let widthSyncFrame = 0
+
+function syncHeaderWidths() {
+  const headerLeft = document.querySelector<HTMLElement>('.header-left')
+  const headerRight = document.querySelector<HTMLElement>('.header-right')
+  if (!headerLeft || !headerRight) return
+
+  // 窄屏下筛选区会换行，恢复自适应宽度
+  if (!window.matchMedia('(min-width: 768px)').matches) {
+    headerLeft.style.width = ''
+    headerRight.style.width = ''
+    return
+  }
+
+  const searchBox = document.querySelector<HTMLElement>('.filter-bar .search-box')
+  const filterRight = document.querySelector<HTMLElement>('.filter-bar .filter-bar-right')
+
+  headerLeft.style.width = searchBox
+    ? `${Math.ceil(searchBox.getBoundingClientRect().width)}px`
+    : ''
+  headerRight.style.width = filterRight
+    ? `${Math.ceil(filterRight.getBoundingClientRect().width)}px`
+    : ''
+}
+
+function scheduleWidthSync() {
+  cancelAnimationFrame(widthSyncFrame)
+  widthSyncFrame = requestAnimationFrame(syncHeaderWidths)
+}
+
+function observeFilterBar() {
+  if (typeof ResizeObserver === 'undefined') return
+
+  const searchBox = document.querySelector<HTMLElement>('.filter-bar .search-box')
+  const filterRight = document.querySelector<HTMLElement>('.filter-bar .filter-bar-right')
+
+  if (searchBox !== observedSearchBox || filterRight !== observedFilterRight) {
+    widthObserver?.disconnect()
+    observedSearchBox = searchBox
+    observedFilterRight = filterRight
+    widthObserver = new ResizeObserver(scheduleWidthSync)
+    if (searchBox) widthObserver.observe(searchBox)
+    if (filterRight) widthObserver.observe(filterRight)
+  }
+
+  scheduleWidthSync()
+}
+
+function handleWindowResize() {
+  scheduleWidthSync()
+}
+
+onMounted(() => {
+  window.addEventListener('resize', handleWindowResize)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', handleWindowResize)
+  widthObserver?.disconnect()
+  cancelAnimationFrame(widthSyncFrame)
+})
+
+watch(
+  () => [isLoading.value, currentTab.value, configStore.showHeader] as const,
+  async () => {
+    await nextTick()
+    observeFilterBar()
+  }
+)
 </script>
 
 <template>

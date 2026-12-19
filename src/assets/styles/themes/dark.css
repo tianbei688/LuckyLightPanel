@@ -58,8 +58,8 @@
   --bg-elevated: 222 50% 5%;
 
   /* 站点卡片专属样式 - 深色柔光玻璃 */
-  --site-card-bg: 220 18% 13% / 0.50;
-  --site-card-bg-hover: 220 18% 17% / 0.60;
+  --site-card-bg: 220 18% 13% / 0.36;
+  --site-card-bg-hover: 220 18% 17% / 0.48;
   --site-card-blur: 26px;
   --site-card-saturation: 160%;
   --site-card-border: 0 0% 100% / 0.14;
@@ -77,6 +77,23 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.20);
   --site-card-shine-opacity: 0.48;
   --site-card-shine-hover: 0.68;
+
+  /* 顶部导航/搜索/控件/浮层的柔光玻璃 */
+  --soft-glass-bg: 220 18% 14% / 0.50;
+  --soft-glass-bg-hover: 220 18% 18% / 0.62;
+  --soft-glass-popover-bg: 220 18% 14% / 0.76;
+  --soft-glass-blur: 26px;
+  --soft-glass-saturation: 165%;
+  --soft-glass-border: 0 0% 100% / 0.16;
+  --soft-glass-border-hover: 0 0% 100% / 0.30;
+  --soft-glass-highlight: 0 0% 100% / 0.10;
+  --soft-glass-shadow:
+    0 14px 34px -20px rgba(0, 0, 0, 0.70),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --soft-glass-shadow-hover:
+    0 20px 44px -24px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.20);
 }
 
 /* 深色主题下的极光背景增强 */

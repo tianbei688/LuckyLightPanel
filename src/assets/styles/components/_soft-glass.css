@@ -1,0 +1,89 @@
+/* ============================================
+   Soft Glass - 顶部导航 / 搜索 / 控件 / 浮层
+   与站点卡片保持同一套小米柔光玻璃语言
+   ============================================ */
+
+/* 顶部导航栏、搜索栏、标签栏、顶部徽章按钮 */
+.header-left,
+.header-right,
+.glass-search,
+.content-tabs,
+.group-tabs,
+.group-badge,
+.network-badge,
+.layout-badge,
+.overview-badge {
+  background:
+    radial-gradient(120% 120% at 0% 0%, hsl(var(--soft-glass-highlight)) 0%, transparent 58%),
+    hsl(var(--soft-glass-bg)) !important;
+  backdrop-filter: blur(var(--soft-glass-blur)) saturate(var(--soft-glass-saturation)) !important;
+  -webkit-backdrop-filter: blur(var(--soft-glass-blur)) saturate(var(--soft-glass-saturation)) !important;
+  border-color: hsl(var(--soft-glass-border)) !important;
+  box-shadow: var(--soft-glass-shadow) !important;
+}
+
+/* 顶部小徽章按钮的圆角也统一到 24px */
+.group-badge,
+.network-badge,
+.layout-badge,
+.overview-badge {
+  border-radius: var(--card-radius) !important;
+}
+
+/* 悬停 / 聚焦 */
+.glass-search:hover,
+.glass-search:focus-within,
+.group-badge:hover,
+.network-badge:hover,
+.layout-badge:hover,
+.overview-badge:hover {
+  background:
+    radial-gradient(120% 120% at 0% 0%, hsl(var(--soft-glass-highlight)) 0%, transparent 58%),
+    hsl(var(--soft-glass-bg-hover)) !important;
+  border-color: hsl(var(--soft-glass-border-hover)) !important;
+  box-shadow: var(--soft-glass-shadow-hover) !important;
+}
+
+/* 站点/分组页里的紧凑搜索框（SearchBox.vue） */
+.search-box .search-input {
+  background:
+    radial-gradient(120% 120% at 0% 0%, hsl(var(--soft-glass-highlight)) 0%, transparent 58%),
+    hsl(var(--soft-glass-bg)) !important;
+  backdrop-filter: blur(var(--soft-glass-blur)) saturate(var(--soft-glass-saturation)) !important;
+  -webkit-backdrop-filter: blur(var(--soft-glass-blur)) saturate(var(--soft-glass-saturation)) !important;
+  border-color: hsl(var(--soft-glass-border)) !important;
+  box-shadow: var(--soft-glass-shadow) !important;
+  border-radius: var(--card-radius) !important;
+}
+
+.search-box .search-input:focus {
+  background:
+    radial-gradient(120% 120% at 0% 0%, hsl(var(--soft-glass-highlight)) 0%, transparent 58%),
+    hsl(var(--soft-glass-bg-hover)) !important;
+  border-color: hsl(var(--soft-glass-border-hover)) !important;
+  box-shadow: var(--soft-glass-shadow-hover) !important;
+}
+
+/* 各类下拉菜单、浮层、二级面板 */
+.theme-dropdown,
+.engine-dropdown,
+.group-dropdown,
+.network-dropdown,
+.layout-dropdown,
+.link-dropdown,
+.overview-panel,
+.settings-panel.cyber-panel {
+  background:
+    radial-gradient(120% 120% at 0% 0%, hsl(var(--soft-glass-highlight)) 0%, transparent 58%),
+    hsl(var(--soft-glass-popover-bg)) !important;
+  backdrop-filter: blur(var(--soft-glass-blur)) saturate(var(--soft-glass-saturation)) !important;
+  -webkit-backdrop-filter: blur(var(--soft-glass-blur)) saturate(var(--soft-glass-saturation)) !important;
+  border-color: hsl(var(--soft-glass-border)) !important;
+  box-shadow: var(--soft-glass-shadow) !important;
+  border-radius: var(--card-radius) !important;
+}
+
+/* 设置面板是贴边侧栏，不需要圆角 */
+.settings-panel.cyber-panel {
+  border-radius: 0 !important;
+}

@@ -82,6 +82,22 @@
     4px 4px 0 rgba(120, 100, 80, 0.06);
   --site-card-shine-opacity: 0;
   --site-card-shine-hover: 0;
+
+  /* 控件浮层沿用素描纸张质感 */
+  --soft-glass-bg: 45 28% 95% / 0.92;
+  --soft-glass-bg-hover: 45 28% 97% / 0.95;
+  --soft-glass-popover-bg: 45 28% 95% / 0.98;
+  --soft-glass-blur: 8px;
+  --soft-glass-saturation: 100%;
+  --soft-glass-border: 40 18% 72% / 0.6;
+  --soft-glass-border-hover: 40 22% 60% / 0.7;
+  --soft-glass-highlight: 0 0% 100% / 0;
+  --soft-glass-shadow:
+    2px 2px 0 rgba(120, 100, 80, 0.10),
+    3px 3px 0 rgba(120, 100, 80, 0.05);
+  --soft-glass-shadow-hover:
+    3px 3px 0 rgba(120, 100, 80, 0.12),
+    4px 4px 0 rgba(120, 100, 80, 0.06);
   
   /* 素描专属变量 */
   --sketch-border-style: 2px solid;

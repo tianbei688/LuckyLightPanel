@@ -270,6 +270,7 @@ const gridClass = computed(() => {
   font-size: 1.125rem;
   font-weight: 600;
   color: hsl(var(--text-secondary));
+  opacity: 0.65;
 }
 
 /* 深色主题分组标题 - 提高亮度增强可读性 */

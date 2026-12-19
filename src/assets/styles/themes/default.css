@@ -91,8 +91,8 @@
   --icon-placeholder-bg: 0 0% 100% / 0.12;
 
   /* 站点卡片专属样式 - 默认暗黑柔光玻璃 */
-  --site-card-bg: 220 20% 12% / 0.50;
-  --site-card-bg-hover: 220 20% 16% / 0.60;
+  --site-card-bg: 220 20% 12% / 0.36;
+  --site-card-bg-hover: 220 20% 16% / 0.48;
   --site-card-blur: 26px;
   --site-card-saturation: 160%;
   --site-card-border: 0 0% 100% / 0.12;
@@ -110,4 +110,21 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.18);
   --site-card-shine-opacity: 0.46;
   --site-card-shine-hover: 0.66;
+
+  /* 顶部导航/搜索/控件/浮层的柔光玻璃 */
+  --soft-glass-bg: 220 20% 12% / 0.52;
+  --soft-glass-bg-hover: 220 20% 16% / 0.64;
+  --soft-glass-popover-bg: 220 20% 12% / 0.78;
+  --soft-glass-blur: 26px;
+  --soft-glass-saturation: 165%;
+  --soft-glass-border: 0 0% 100% / 0.14;
+  --soft-glass-border-hover: 0 0% 100% / 0.28;
+  --soft-glass-highlight: 0 0% 100% / 0.10;
+  --soft-glass-shadow:
+    0 14px 34px -20px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --soft-glass-shadow-hover:
+    0 20px 44px -24px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
