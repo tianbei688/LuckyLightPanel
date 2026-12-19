@@ -90,22 +90,24 @@
   /* 透明图标占位背景 - 半透明白色，通透感 */
   --icon-placeholder-bg: 0 0% 100% / 0.12;
 
-  /* 站点卡片专属样式 - 默认暗黑磨砂 */
-  --site-card-bg: 220 25% 12% / 0.52;
-  --site-card-bg-hover: 220 25% 15% / 0.6;
-  --site-card-blur: 18px;
+  /* 站点卡片专属样式 - 默认暗黑柔光玻璃 */
+  --site-card-bg: 220 20% 12% / 0.50;
+  --site-card-bg-hover: 220 20% 16% / 0.60;
+  --site-card-blur: 26px;
   --site-card-saturation: 160%;
-  --site-card-border: 0 0% 100% / 0.1;
-  --site-card-border-hover: 180 70% 55% / 0.3;
-  --site-card-inner-glow: 0 0% 100% / 0.04;
+  --site-card-border: 0 0% 100% / 0.12;
+  --site-card-border-hover: 0 0% 100% / 0.26;
+  --site-card-inner-glow: 0 0% 100% / 0.16;
   --site-card-shadow: 
-    0 2px 12px -2px rgba(0, 0, 0, 0.35),
-    0 4px 16px -4px rgba(0, 0, 0, 0.25),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+    0 18px 40px -22px rgba(0, 0, 0, 0.65),
+    0 4px 12px -6px rgba(0, 0, 0, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
   --site-card-shadow-hover: 
-    0 8px 24px -4px rgba(0, 0, 0, 0.4),
-    0 16px 40px -8px rgba(0, 255, 255, 0.1),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
-  --site-card-shine-opacity: 0.06;
-  --site-card-shine-hover: 0.12;
+    0 24px 52px -26px rgba(0, 0, 0, 0.72),
+    0 8px 20px -10px rgba(0, 0, 0, 0.40),
+    0 0 28px -14px rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --site-card-shine-opacity: 0.46;
+  --site-card-shine-hover: 0.66;
 }

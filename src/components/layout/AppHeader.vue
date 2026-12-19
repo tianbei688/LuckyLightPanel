@@ -225,7 +225,7 @@ function openSettings() {
   z-index: 50;
   height: var(--header-height, 3.5rem);
   margin: 0.75rem 1rem 0;
-  border-radius: 1rem;
+  border-radius: var(--card-radius);
 }
 
 /* 背景层 - 自适应毛玻璃效果 */
@@ -584,7 +584,7 @@ function openSettings() {
   right: 0;
   min-width: 120px;
   padding: 0.375rem;
-  border-radius: 0.75rem;
+  border-radius: var(--card-radius);
   background: hsl(var(--bg-elevated));
   backdrop-filter: blur(20px) saturate(1.5);
   -webkit-backdrop-filter: blur(20px) saturate(1.5);

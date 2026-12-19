@@ -526,7 +526,7 @@ const cardClass = computed(() => {
 .service-card {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: var(--card-radius);
   /* 复用站点卡片专属变量 */
   background: hsl(var(--site-card-bg));
   backdrop-filter: blur(var(--site-card-blur)) saturate(var(--site-card-saturation));
@@ -547,11 +547,14 @@ const cardClass = computed(() => {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(
-    135deg,
+  background: radial-gradient(
+    130% 120% at 0% 0%,
     hsl(var(--site-card-inner-glow)) 0%,
-    transparent 50%,
-    transparent 100%
+    transparent 58%
+  ), linear-gradient(
+    135deg,
+    transparent 58%,
+    hsl(var(--site-card-inner-glow)) 100%
   );
   opacity: var(--site-card-shine-opacity);
   transition: opacity var(--duration-normal) ease;
@@ -563,11 +566,8 @@ const cardClass = computed(() => {
   transform: translateY(-4px) scale(1.01);
   background: hsl(var(--site-card-bg-hover));
   border-color: hsl(var(--site-card-border-hover));
-  /* 绿色系发光 */
-  box-shadow: 
-    var(--site-card-shadow-hover),
-    0 0 20px -6px hsl(var(--neon-green) / 0.3),
-    0 0 40px -10px hsl(var(--neon-cyan) / 0.12);
+  /* 柔光玻璃：只保留柔和的环境光与内高光 */
+  box-shadow: var(--site-card-shadow-hover);
 }
 
 .service-card:hover::before {
@@ -607,7 +607,7 @@ const cardClass = computed(() => {
 .card-glow {
   position: absolute;
   inset: 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--card-radius);
   opacity: 0;
   transition: opacity 500ms;
   pointer-events: none;
@@ -615,14 +615,14 @@ const cardClass = computed(() => {
 }
 
 .service-card:hover .card-glow {
-  opacity: 0.9;
+  opacity: 0.18;
 }
 
 /* 边框发光线 */
 .card-border-glow {
   position: absolute;
   inset: 1px;
-  border-radius: calc(var(--radius-lg) - 1px);
+  border-radius: calc(var(--card-radius) - 1px);
   border: 1px solid transparent;
   transition: border-color 300ms;
   pointer-events: none;
@@ -643,7 +643,7 @@ const cardClass = computed(() => {
 }
 
 .service-card:hover .card-bg-decor {
-  opacity: 0.35;
+  opacity: 0.18;
 }
 
 /* ============ Normal 布局样式 ============ */

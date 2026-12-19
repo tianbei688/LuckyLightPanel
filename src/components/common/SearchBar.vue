@@ -216,7 +216,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   height: 3.5rem;
-  border-radius: 1.75rem;
+  border-radius: var(--card-radius);
   transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -292,7 +292,7 @@ onUnmounted(() => {
   transition: all 0.25s ease;
   color: hsl(var(--text-secondary));
   border-right: 1px solid hsl(var(--border-subtle) / 0.3);
-  border-radius: 1.75rem 0 0 1.75rem;
+  border-radius: calc(var(--card-radius) - 2px) 0 0 calc(var(--card-radius) - 2px);
 }
 
 .engine-selector:hover {
@@ -346,7 +346,7 @@ onUnmounted(() => {
   top: calc(100% + 0.75rem);
   left: 0;
   min-width: 180px;
-  border-radius: 1rem;
+  border-radius: var(--card-radius);
   background: hsl(var(--bg-elevated));
   backdrop-filter: blur(24px) saturate(1.8);
   -webkit-backdrop-filter: blur(24px) saturate(1.8);
@@ -507,7 +507,7 @@ onUnmounted(() => {
   height: calc(100% - 0.5rem);
   margin: 0.25rem;
   margin-left: 0;
-  border-radius: 1.25rem;
+  border-radius: calc(var(--card-radius) - 0.25rem);
   background: linear-gradient(135deg, hsl(var(--neon-cyan)), hsl(var(--neon-blue)));
   border: none;
   cursor: pointer;
@@ -605,7 +605,7 @@ onUnmounted(() => {
   
   .search-bar {
     height: 3.25rem;
-    border-radius: 1.5rem;
+    border-radius: var(--card-radius);
   }
   
   .engine-selector {
@@ -619,7 +619,7 @@ onUnmounted(() => {
   
   .search-btn {
     width: 3.25rem;
-    border-radius: 1rem;
+    border-radius: calc(var(--card-radius) - 0.5rem);
   }
   
   .search-icon,

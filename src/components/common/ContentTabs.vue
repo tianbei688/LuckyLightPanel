@@ -87,7 +87,7 @@ watch(currentTab, (newTab: TabType) => {
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   border: 1px solid hsl(var(--glass-border));
-  border-radius: 16px;
+  border-radius: var(--card-radius);
   box-shadow: 
     0 8px 32px rgba(31, 38, 135, 0.15),
     inset 0 1px 0 rgba(255, 255, 255, 0.05);
@@ -101,7 +101,7 @@ watch(currentTab, (newTab: TabType) => {
   padding: 6px 14px;
   border: none;
   background: transparent;
-  border-radius: 10px;
+  border-radius: calc(var(--card-radius) - 0.625rem);
   color: hsl(var(--text-secondary));
   font-size: 14px;
   font-weight: 500;

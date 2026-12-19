@@ -16,10 +16,11 @@
   --card-gap: 20px;
   
   /* 圆角系统 */
+  --card-radius: 1.5rem;   /* 所有内容卡片统一圆角（24px） */
   --radius-xs: 8px;
   --radius-sm: 12px;
   --radius-md: 16px;
-  --radius-lg: 20px;
+  --radius-lg: var(--card-radius);
   --radius-xl: 24px;
   --radius-full: 9999px;
 

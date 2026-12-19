@@ -326,7 +326,7 @@ const iconClass = computed(() => {
 .cyber-card {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: var(--card-radius);
   /* 使用站点卡片专属变量 */
   background: hsl(var(--site-card-bg));
   backdrop-filter: blur(var(--site-card-blur)) saturate(var(--site-card-saturation));
@@ -350,11 +350,14 @@ const iconClass = computed(() => {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(
-    135deg,
+  background: radial-gradient(
+    130% 120% at 0% 0%,
     hsl(var(--site-card-inner-glow)) 0%,
-    transparent 50%,
-    transparent 100%
+    transparent 58%
+  ), linear-gradient(
+    135deg,
+    transparent 58%,
+    hsl(var(--site-card-inner-glow)) 100%
   );
   opacity: var(--site-card-shine-opacity);
   transition: opacity var(--duration-normal) ease;
@@ -383,11 +386,8 @@ const iconClass = computed(() => {
   transform: translateY(-4px) scale(1.01);
   background: hsl(var(--site-card-bg-hover));
   border-color: hsl(var(--site-card-border-hover));
-  /* 多层次阴影 + 外发光 */
-  box-shadow: 
-    var(--site-card-shadow-hover),
-    0 0 20px -6px hsl(var(--neon-cyan) / 0.3),
-    0 0 40px -10px hsl(var(--neon-purple) / 0.15);
+  /* 柔光玻璃：只保留柔和的环境光与内高光 */
+  box-shadow: var(--site-card-shadow-hover);
 }
 
 .cyber-card:hover::before {
@@ -402,22 +402,23 @@ const iconClass = computed(() => {
   border: 1px solid transparent;
   background: linear-gradient(
     135deg,
-    hsl(var(--neon-cyan) / 0.1) 0%,
-    hsl(var(--neon-purple) / 0.05) 50%,
-    hsl(var(--neon-cyan) / 0.1) 100%
+    hsl(var(--site-card-border-hover)) 0%,
+    hsl(var(--site-card-border)) 32%,
+    transparent 62%,
+    hsl(var(--site-card-border-hover)) 100%
   );
   -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  opacity: 0;
+  opacity: 0.25;
   transition: opacity 300ms ease;
   pointer-events: none;
   z-index: 3;
 }
 
 .cyber-card:hover .card-border-glow {
-  opacity: 1;
+  opacity: 0.95;
 }
 
 /* 内容容器 */
