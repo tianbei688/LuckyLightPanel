@@ -267,10 +267,38 @@ const gridClass = computed(() => {
 }
 
 .group-title {
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: hsl(var(--text-secondary));
-  opacity: 0.65;
+  position: relative;
+  z-index: 0;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.3rem 0.85rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: hsl(var(--text-primary));
+  opacity: 1;
+  border-radius: var(--card-radius);
+  isolation: isolate;
+}
+
+.group-title::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 120% at 0% 0%, hsl(var(--soft-glass-highlight)) 0%, transparent 60%),
+    hsl(var(--soft-glass-bg));
+  -webkit-backdrop-filter: blur(var(--soft-glass-blur)) saturate(var(--soft-glass-saturation));
+  backdrop-filter: blur(var(--soft-glass-blur)) saturate(var(--soft-glass-saturation));
+  border: 1px solid hsl(var(--soft-glass-border));
+  box-shadow: var(--soft-glass-shadow);
+  opacity: 0.72;
+  pointer-events: none;
 }
 
 /* 深色主题分组标题 - 提高亮度增强可读性 */
