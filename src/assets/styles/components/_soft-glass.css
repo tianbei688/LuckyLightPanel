@@ -75,7 +75,7 @@
 .settings-panel.cyber-panel {
   background:
     radial-gradient(120% 120% at 0% 0%, hsl(var(--soft-glass-highlight)) 0%, transparent 58%),
-    hsl(var(--soft-glass-popover-bg)) !important;
+    hsl(var(--soft-glass-bg)) !important;
   backdrop-filter: blur(var(--soft-glass-blur)) saturate(var(--soft-glass-saturation)) !important;
   -webkit-backdrop-filter: blur(var(--soft-glass-blur)) saturate(var(--soft-glass-saturation)) !important;
   border-color: hsl(var(--soft-glass-border)) !important;
@@ -86,4 +86,29 @@
 /* 设置面板是贴边侧栏，不需要圆角 */
 .settings-panel.cyber-panel {
   border-radius: 0 !important;
+}
+
+/* 内容卡片：顶部柔光 + 右下反射（不再使用中间的白色斜向亮带） */
+.cyber-card::before,
+.docker-card::before,
+.service-card::before {
+  background:
+    radial-gradient(130% 120% at 0% 0%, hsl(var(--site-card-inner-glow)) 0%, transparent 58%),
+    linear-gradient(135deg, transparent 58%, hsl(var(--site-card-inner-glow)) 100%) !important;
+}
+
+/* 二级浮层内选项：与外层 24px 圆角同心 */
+.group-dropdown .group-option,
+.network-dropdown .network-option,
+.theme-dropdown .theme-option,
+.engine-dropdown .engine-option {
+  border-radius: calc(var(--card-radius) - 0.375rem) !important;
+}
+
+.layout-dropdown .layout-option {
+  border-radius: calc(var(--card-radius) - 0.625rem) !important;
+}
+
+.link-dropdown .link-dropdown-item {
+  border-radius: calc(var(--card-radius) - 0.5rem) !important;
 }
