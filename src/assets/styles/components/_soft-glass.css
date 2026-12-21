@@ -110,9 +110,9 @@
   border-radius: var(--card-radius) !important;
 }
 
-/* 设置面板是贴边侧栏，不需要圆角 */
+/* 设置面板改为右上角悬浮面板，与其它二级浮层共用 24px 圆角 */
 .settings-panel.cyber-panel {
-  border-radius: 0 !important;
+  border-radius: var(--card-radius) !important;
 }
 
 /* 内容卡片：顶部柔光 + 右下反射（不再使用中间的白色斜向亮带） */

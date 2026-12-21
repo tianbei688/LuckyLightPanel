@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, nextTick, watch } from 'vue'
 import { useConfigStore, PRESET_BACKGROUNDS } from '@/stores/config'
 import { X, Sun, Moon, Pencil, RotateCcw, Palette, Eye, Check, Image, Github, Search, Globe } from 'lucide-vue-next'
 import type { ThemeMode } from '@/types'
@@ -54,6 +54,111 @@ function saveCustomSearchUrl() {
   configStore.setCustomSearchUrl(customSearchUrlInput.value)
 }
 
+// 设置内的每组选项共用一个跟随鼠标的高亮层，动效与“全部”二级面板一致
+function createHighlightGroup() {
+  const containerRef = ref<HTMLElement | null>(null)
+  const hoverKey = ref<string | null>(null)
+  const style = ref<Record<string, string>>({ opacity: '0' })
+
+  function getOption(key: string): HTMLElement | null {
+    return containerRef.value?.querySelector<HTMLElement>(`[data-settings-key="${key}"]`) ?? null
+  }
+
+  function move(key: string): boolean {
+    const option = getOption(key)
+    if (!option) {
+      style.value = { ...style.value, opacity: '0' }
+      return false
+    }
+    style.value = {
+      transform: `translate(${option.offsetLeft}px, ${option.offsetTop}px)`,
+      width: `${option.offsetWidth}px`,
+      height: `${option.offsetHeight}px`,
+      opacity: '1',
+    }
+    return true
+  }
+
+  function enter(key: string) {
+    hoverKey.value = key
+    move(key)
+  }
+
+  function reset(activeKey?: string) {
+    hoverKey.value = null
+    if (activeKey === undefined || !move(activeKey)) {
+      style.value = { ...style.value, opacity: '0' }
+    }
+  }
+
+  return { containerRef, hoverKey, style, enter, reset }
+}
+
+const themeHL = createHighlightGroup()
+const presetBgHL = createHighlightGroup()
+const serverBgHL = createHighlightGroup()
+const displayHL = createHighlightGroup()
+const searchHL = createHighlightGroup()
+const engineHL = createHighlightGroup()
+
+const {
+  containerRef: themeGridRef,
+  hoverKey: themeHoverKey,
+  style: themeHighlightStyle,
+  enter: enterThemeOption,
+  reset: resetThemeHighlight,
+} = themeHL
+const {
+  containerRef: presetBgGridRef,
+  hoverKey: presetBgHoverKey,
+  style: presetBgHighlightStyle,
+  enter: enterPresetBgOption,
+  reset: resetPresetBgHighlight,
+} = presetBgHL
+const {
+  containerRef: serverBgGridRef,
+  hoverKey: serverBgHoverKey,
+  style: serverBgHighlightStyle,
+  enter: enterServerBgOption,
+  reset: resetServerBgHighlight,
+} = serverBgHL
+const {
+  containerRef: displayToggleRef,
+  hoverKey: displayHoverKey,
+  style: displayHighlightStyle,
+  enter: enterDisplayOption,
+  reset: resetDisplayHighlight,
+} = displayHL
+const {
+  containerRef: searchToggleRef,
+  hoverKey: searchHoverKey,
+  style: searchHighlightStyle,
+  enter: enterSearchOption,
+  reset: resetSearchHighlight,
+} = searchHL
+const {
+  containerRef: engineOptionsRef,
+  hoverKey: engineHoverKey,
+  style: engineHighlightStyle,
+  enter: enterEngineOption,
+  reset: resetEngineHighlight,
+} = engineHL
+
+watch(
+  isOpen,
+  async (open) => {
+    if (!open) return
+    await nextTick()
+    resetThemeHighlight(configStore.theme)
+    resetPresetBgHighlight(configStore.config.background)
+    resetServerBgHighlight(configStore.config.background)
+    resetEngineHighlight(configStore.searchEngine)
+    resetDisplayHighlight()
+    resetSearchHighlight()
+  },
+  { immediate: true }
+)
+
 </script>
 
 <template>
@@ -104,12 +209,19 @@ function saveCustomSearchUrl() {
             <Palette class="section-icon cyan" />
             <h3 class="section-title">主题</h3>
           </div>
-          <div class="theme-grid">
+          <div
+            ref="themeGridRef"
+            class="theme-grid"
+            @mouseleave="resetThemeHighlight(configStore.theme)"
+          >
+            <div class="settings-option-highlight" :style="themeHighlightStyle" aria-hidden="true"></div>
             <button
               v-for="option in themeOptions"
               :key="option.value"
               class="theme-option"
-              :class="{ active: configStore.theme === option.value }"
+              :data-settings-key="option.value"
+              :class="{ active: configStore.theme === option.value, 'is-hot': themeHoverKey === option.value }"
+              @mouseenter="enterThemeOption(option.value)"
               @click="configStore.setTheme(option.value)"
             >
               <!-- 选中指示器 -->
@@ -139,14 +251,21 @@ function saveCustomSearchUrl() {
             <span class="section-emoji">🌅</span>
             <h3 class="section-title">背景</h3>
           </div>
-          <div class="bg-grid">
+          <div
+            ref="presetBgGridRef"
+            class="bg-grid"
+            @mouseleave="resetPresetBgHighlight(configStore.config.background)"
+          >
+            <div class="settings-option-highlight" :style="presetBgHighlightStyle" aria-hidden="true"></div>
             <button
               v-for="bg in PRESET_BACKGROUNDS"
               :key="bg.id"
               class="bg-option"
-              :class="{ active: configStore.config.background === bg.id }"
+              :data-settings-key="bg.id"
+              :class="{ active: configStore.config.background === bg.id, 'is-hot': presetBgHoverKey === bg.id }"
               :style="{ background: bg.value, boxShadow: configStore.config.background === bg.id ? '0 0 15px hsl(var(--neon-cyan) / 0.5)' : 'none' }"
               :title="bg.name"
+              @mouseenter="enterPresetBgOption(bg.id)"
               @click="configStore.setBackground(bg.id)"
             >
               <!-- 选中标记 -->
@@ -162,14 +281,21 @@ function saveCustomSearchUrl() {
               <Image class="section-icon green" />
               <h4 class="section-subtitle">服务器图片</h4>
             </div>
-            <div class="bg-grid">
+            <div
+              ref="serverBgGridRef"
+              class="bg-grid"
+              @mouseleave="resetServerBgHighlight(configStore.config.background)"
+            >
+              <div class="settings-option-highlight" :style="serverBgHighlightStyle" aria-hidden="true"></div>
               <button
                 v-for="bg in serverBackgrounds"
                 :key="bg.id"
                 class="bg-option bg-image-option"
-                :class="{ active: configStore.config.background === bg.id }"
+                :data-settings-key="bg.id"
+                :class="{ active: configStore.config.background === bg.id, 'is-hot': serverBgHoverKey === bg.id }"
                 :style="{ backgroundImage: `url(${bg.value})`, boxShadow: configStore.config.background === bg.id ? '0 0 15px hsl(var(--neon-cyan) / 0.5)' : 'none' }"
                 :title="bg.name"
+                @mouseenter="enterServerBgOption(bg.id)"
                 @click="configStore.setBackground(bg.id)"
               >
                 <!-- 选中标记 -->
@@ -187,9 +313,19 @@ function saveCustomSearchUrl() {
             <Eye class="section-icon blue" />
             <h3 class="section-title">显示</h3>
           </div>
-          <div class="toggle-options">
+          <div
+            ref="displayToggleRef"
+            class="toggle-options"
+            @mouseleave="resetDisplayHighlight()"
+          >
+            <div class="settings-option-highlight" :style="displayHighlightStyle" aria-hidden="true"></div>
             <!-- 显示页头 -->
-            <label class="toggle-item">
+            <label
+              class="toggle-item"
+              :class="{ 'is-hot': displayHoverKey === 'showHeader' }"
+              data-settings-key="showHeader"
+              @mouseenter="enterDisplayOption('showHeader')"
+            >
               <span class="toggle-label">显示页头</span>
               <div 
                 class="switch-modern"
@@ -203,7 +339,12 @@ function saveCustomSearchUrl() {
             </p>
             
             <!-- 显示描述 -->
-            <label class="toggle-item">
+            <label
+              class="toggle-item"
+              :class="{ 'is-hot': displayHoverKey === 'showDescription' }"
+              data-settings-key="showDescription"
+              @mouseenter="enterDisplayOption('showDescription')"
+            >
               <span class="toggle-label">显示描述</span>
               <div 
                 class="switch-modern"
@@ -213,7 +354,12 @@ function saveCustomSearchUrl() {
             </label>
             
             <!-- 显示时间 -->
-            <label class="toggle-item">
+            <label
+              class="toggle-item"
+              :class="{ 'is-hot': displayHoverKey === 'showTime' }"
+              data-settings-key="showTime"
+              @mouseenter="enterDisplayOption('showTime')"
+            >
               <span class="toggle-label">显示时间</span>
               <div 
                 class="switch-modern"
@@ -232,8 +378,18 @@ function saveCustomSearchUrl() {
           </div>
           
           <!-- 显示搜索栏开关 -->
-          <div class="toggle-options">
-            <label class="toggle-item">
+          <div
+            ref="searchToggleRef"
+            class="toggle-options"
+            @mouseleave="resetSearchHighlight()"
+          >
+            <div class="settings-option-highlight" :style="searchHighlightStyle" aria-hidden="true"></div>
+            <label
+              class="toggle-item"
+              :class="{ 'is-hot': searchHoverKey === 'showSearch' }"
+              data-settings-key="showSearch"
+              @mouseenter="enterSearchOption('showSearch')"
+            >
               <span class="toggle-label">显示搜索栏</span>
               <div 
                 class="switch-modern"
@@ -249,43 +405,54 @@ function saveCustomSearchUrl() {
               <Globe class="section-icon purple" />
               <h4 class="section-subtitle">搜索引擎</h4>
             </div>
-            <div class="engine-grid">
-              <button
-                v-for="engine in SEARCH_ENGINES"
-                :key="engine.id"
-                class="engine-option-btn"
-                :class="{ active: configStore.searchEngine === engine.id }"
-                @click="configStore.setSearchEngine(engine.id)"
-              >
-                <img :src="engine.icon" :alt="engine.name" class="engine-icon-img" />
-                <span class="engine-name">{{ engine.name }}</span>
-                <Check v-if="configStore.searchEngine === engine.id" class="engine-check" />
-              </button>
-            </div>
-            
-            <!-- 自定义搜索引擎 -->
-            <div class="custom-engine-section">
-              <button
-                class="engine-option-btn custom-btn"
-                :class="{ active: configStore.searchEngine === 'custom' }"
-                @click="configStore.setSearchEngine('custom')"
-              >
-                <span class="engine-icon">⚡</span>
-                <span class="engine-name">自定义</span>
-                <Check v-if="configStore.searchEngine === 'custom'" class="engine-check" />
-              </button>
+            <div
+              ref="engineOptionsRef"
+              class="engine-options"
+              @mouseleave="resetEngineHighlight(configStore.searchEngine)"
+            >
+              <div class="settings-option-highlight" :style="engineHighlightStyle" aria-hidden="true"></div>
+              <div class="engine-grid">
+                <button
+                  v-for="engine in SEARCH_ENGINES"
+                  :key="engine.id"
+                  class="engine-option-btn"
+                  :data-settings-key="engine.id"
+                  :class="{ active: configStore.searchEngine === engine.id, 'is-hot': engineHoverKey === engine.id }"
+                  @mouseenter="enterEngineOption(engine.id)"
+                  @click="configStore.setSearchEngine(engine.id)"
+                >
+                  <img :src="engine.icon" :alt="engine.name" class="engine-icon-img" />
+                  <span class="engine-name">{{ engine.name }}</span>
+                  <Check v-if="configStore.searchEngine === engine.id" class="engine-check" />
+                </button>
+              </div>
               
-              <!-- 自定义 URL 输入框 -->
-              <div v-if="configStore.searchEngine === 'custom'" class="custom-url-input">
-                <input 
-                  v-model="customSearchUrlInput"
-                  type="text"
-                  class="url-input"
-                  placeholder="输入搜索 URL，用 {query} 代替搜索词"
-                  @blur="saveCustomSearchUrl"
-                  @keyup.enter="saveCustomSearchUrl"
-                />
-                <p class="url-hint">例如: https://www.bing.com/search?q={query}</p>
+              <!-- 自定义搜索引擎 -->
+              <div class="custom-engine-section">
+                <button
+                  class="engine-option-btn custom-btn"
+                  data-settings-key="custom"
+                  :class="{ active: configStore.searchEngine === 'custom', 'is-hot': engineHoverKey === 'custom' }"
+                  @mouseenter="enterEngineOption('custom')"
+                  @click="configStore.setSearchEngine('custom')"
+                >
+                  <span class="engine-icon">⚡</span>
+                  <span class="engine-name">自定义</span>
+                  <Check v-if="configStore.searchEngine === 'custom'" class="engine-check" />
+                </button>
+                
+                <!-- 自定义 URL 输入框 -->
+                <div v-if="configStore.searchEngine === 'custom'" class="custom-url-input">
+                  <input 
+                    v-model="customSearchUrlInput"
+                    type="text"
+                    class="url-input"
+                    placeholder="输入搜索 URL，用 {query} 代替搜索词"
+                    @blur="saveCustomSearchUrl"
+                    @keyup.enter="saveCustomSearchUrl"
+                  />
+                  <p class="url-hint">例如: https://www.bing.com/search?q={query}</p>
+                </div>
               </div>
             </div>
           </template>
@@ -333,15 +500,19 @@ function saveCustomSearchUrl() {
 /* 设置面板 */
 .settings-panel {
   position: fixed;
-  top: 0;
-  right: 0;
+  top: 5.75rem;
+  right: 1rem;
+  bottom: auto;
   z-index: 200;
-  height: 100%;
+  height: auto;
+  max-height: calc(100vh - 6.75rem);
   width: 360px;
-  max-width: 90vw;
+  max-width: calc(100vw - 2rem);
   display: flex;
   flex-direction: column;
-  transform-origin: right center;
+  overflow: hidden;
+  border-radius: var(--card-radius);
+  transform-origin: top right;
   will-change: transform, opacity;
 }
 
@@ -357,10 +528,10 @@ function saveCustomSearchUrl() {
     transform var(--panel-motion-duration) var(--panel-motion-ease),
     opacity var(--panel-motion-duration) var(--panel-motion-ease);
 }
-.panel-enter-from { transform: translateX(100%) scale(0.96); opacity: 0; }
-.panel-enter-to { transform: translateX(0) scale(1); opacity: 1; }
-.panel-leave-from { transform: translateX(0) scale(1); opacity: 1; }
-.panel-leave-to { transform: translateX(100%) scale(0.96); opacity: 0; }
+.panel-enter-from { transform: translateY(-8px) scale(0.88); opacity: 0; }
+.panel-enter-to { transform: translateY(0) scale(1); opacity: 1; }
+.panel-leave-from { transform: translateY(0) scale(1); opacity: 1; }
+.panel-leave-to { transform: translateY(-8px) scale(0.88); opacity: 0; }
 
 /* 霓虹边框效果 */
 .panel-border-glow {
@@ -438,6 +609,7 @@ function saveCustomSearchUrl() {
 /* 内容区 */
 .panel-content {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 1.25rem;
   display: flex;
@@ -815,5 +987,96 @@ function saveCustomSearchUrl() {
 .github-icon {
   width: 1rem;
   height: 1rem;
+}
+
+/* ============================================
+   设置选项卡片：圆角对齐主界面卡片，悬停高亮与“全部”二级面板一致
+   ============================================ */
+.theme-grid,
+.bg-grid,
+.toggle-options,
+.engine-options {
+  position: relative;
+  isolation: isolate;
+}
+
+.theme-option,
+.bg-option,
+.toggle-item,
+.engine-option-btn {
+  position: relative;
+  z-index: 1;
+}
+
+.theme-option,
+.bg-option,
+.toggle-item,
+.engine-option-btn,
+.reset-btn,
+.toggle-hint,
+.url-input,
+.github-link {
+  border-radius: var(--card-radius) !important;
+}
+
+/* 悬浮在选项上方的跟随高亮框：与“全部”下拉同一套 220ms 缓动 */
+.settings-option-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  pointer-events: none;
+  border-radius: var(--card-radius);
+  border: 1.5px solid rgba(6, 182, 212, 0.5);
+  background: rgba(6, 182, 212, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 0 0 1px rgba(6, 182, 212, 0.10),
+    0 4px 16px -6px rgba(6, 182, 212, 0.45);
+  opacity: 0;
+  transition:
+    transform 220ms cubic-bezier(0.22, 0.8, 0.28, 1),
+    width 220ms cubic-bezier(0.22, 0.8, 0.28, 1),
+    height 220ms cubic-bezier(0.22, 0.8, 0.28, 1),
+    opacity 140ms ease;
+  will-change: transform, width, height;
+}
+
+/* 选项自身不抬起；选中状态由勾选标记/图标颜色表示，高亮统一交给移动框 */
+.theme-option,
+.theme-option:hover,
+.theme-option.active,
+.engine-option-btn,
+.engine-option-btn:hover,
+.engine-option-btn.active {
+  background: hsl(var(--glass-bg)) !important;
+  border-color: hsl(var(--glass-border)) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.theme-option:hover .option-icon-box {
+  transform: none;
+}
+
+.bg-option,
+.bg-option:hover,
+.bg-option.active {
+  transform: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.bg-option:hover,
+.bg-option.active {
+  opacity: 1;
+}
+
+.toggle-item,
+.toggle-item:hover {
+  background: hsl(var(--glass-bg)) !important;
+  transform: none !important;
+  box-shadow: none !important;
 }
 </style>
