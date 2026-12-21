@@ -323,10 +323,10 @@ function saveCustomSearchUrl() {
   background: rgba(0, 0, 0, 0.15);
 }
 
-.overlay-enter { transition: opacity 300ms; }
+.overlay-enter { transition: opacity var(--panel-motion-duration) var(--panel-motion-ease); }
 .overlay-enter-from { opacity: 0; }
 .overlay-enter-to { opacity: 1; }
-.overlay-leave { transition: opacity 200ms; }
+.overlay-leave { transition: opacity var(--panel-motion-duration) var(--panel-motion-ease); }
 .overlay-leave-from { opacity: 1; }
 .overlay-leave-to { opacity: 0; }
 
@@ -341,6 +341,8 @@ function saveCustomSearchUrl() {
   max-width: 90vw;
   display: flex;
   flex-direction: column;
+  transform-origin: right center;
+  will-change: transform, opacity;
 }
 
 .cyber-panel {
@@ -349,12 +351,16 @@ function saveCustomSearchUrl() {
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
 }
 
-.panel-enter { transition: all 400ms ease-out; }
-.panel-enter-from { transform: translateX(100%); opacity: 0; }
-.panel-enter-to { transform: translateX(0); opacity: 1; }
-.panel-leave { transition: all 300ms ease-in; }
-.panel-leave-from { transform: translateX(0); opacity: 1; }
-.panel-leave-to { transform: translateX(100%); opacity: 0; }
+.panel-enter,
+.panel-leave {
+  transition:
+    transform var(--panel-motion-duration) var(--panel-motion-ease),
+    opacity var(--panel-motion-duration) var(--panel-motion-ease);
+}
+.panel-enter-from { transform: translateX(100%) scale(0.96); opacity: 0; }
+.panel-enter-to { transform: translateX(0) scale(1); opacity: 1; }
+.panel-leave-from { transform: translateX(0) scale(1); opacity: 1; }
+.panel-leave-to { transform: translateX(100%) scale(0.96); opacity: 0; }
 
 /* 霓虹边框效果 */
 .panel-border-glow {

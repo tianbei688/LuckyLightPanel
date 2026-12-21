@@ -3,6 +3,13 @@
    与站点卡片保持同一套小米柔光玻璃语言
    ============================================ */
 
+/* 五个二级面板（全部 / 混合 / 卡片 / 主题 / 设置）共用的澎湃风格动效参数
+   轻微回弹的弹性展开，曲线与速度全局一致 */
+:root {
+  --panel-motion-duration: 360ms;
+  --panel-motion-ease: cubic-bezier(0.22, 1.14, 0.36, 1);
+}
+
 /* 顶部导航栏、搜索栏、标签栏、顶部徽章按钮 */
 .header-left,
 .header-right,
@@ -31,6 +38,7 @@
 }
 
 /* 顶栏徽章与卡片共用同一套抬起弹簧动画 */
+.group-badge,
 .network-badge,
 .layout-badge,
 .overview-badge {
@@ -42,16 +50,11 @@
     color 300ms ease !important;
 }
 
+.group-badge:hover,
 .network-badge:hover,
 .layout-badge:hover,
 .overview-badge:hover {
   transform: translateY(-4px) scale(1.01) !important;
-}
-
-/* “全部”徽章本身以及它的二级面板内部都不再抬起 */
-.group-badge,
-.group-badge:hover {
-  transform: none !important;
 }
 
 /* 悬停 / 聚焦 */

@@ -221,16 +221,24 @@ onUnmounted(() => {
   padding: 6px;
   opacity: 0;
   visibility: hidden;
-  transform: translateX(-50%) scale(0.95);
+  transform: translateX(-50%) translateY(-8px) scale(0.88);
   transform-origin: top center;
-  transition: all 0.15s ease;
+  transition:
+    opacity var(--panel-motion-duration) var(--panel-motion-ease),
+    transform var(--panel-motion-duration) var(--panel-motion-ease),
+    visibility 0s linear var(--panel-motion-duration);
+  will-change: transform, opacity;
   z-index: 100;
 }
 
 .network-dropdown-wrapper.open .network-dropdown {
   opacity: 1;
   visibility: visible;
-  transform: translateX(-50%) scale(1);
+  transform: translateX(-50%) translateY(0) scale(1);
+  transition:
+    opacity var(--panel-motion-duration) var(--panel-motion-ease),
+    transform var(--panel-motion-duration) var(--panel-motion-ease),
+    visibility 0s linear 0s;
 }
 
 /* 下拉选项 */

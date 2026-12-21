@@ -670,6 +670,8 @@ function openSettings() {
     0 4px 24px -4px rgba(0, 0, 0, 0.3),
     0 8px 32px -8px rgba(0, 0, 0, 0.2);
   z-index: 100;
+  transform-origin: top right;
+  will-change: transform, opacity;
 }
 
 .theme-option {
@@ -757,22 +759,21 @@ function openSettings() {
 }
 
 /* 下拉菜单动画 */
-.dropdown-enter {
-  transition: all 0.2s ease-out;
+.dropdown-enter,
+.dropdown-leave {
+  transition:
+    opacity var(--panel-motion-duration) var(--panel-motion-ease),
+    transform var(--panel-motion-duration) var(--panel-motion-ease);
 }
 
 .dropdown-enter-from {
   opacity: 0;
-  transform: translateY(-8px) scale(0.95);
-}
-
-.dropdown-leave {
-  transition: all 0.15s ease-in;
+  transform: translateY(-8px) scale(0.88);
 }
 
 .dropdown-leave-to {
   opacity: 0;
-  transform: translateY(-8px) scale(0.95);
+  transform: translateY(-8px) scale(0.88);
 }
 
 /* ============================================

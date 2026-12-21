@@ -31,30 +31,26 @@ const displayLabel = computed(() => {
 })
 
 // 检测下拉菜单是否超出右边界
-function checkDropdownPosition() {
-  nextTick(() => {
-    if (dropdownMenuRef.value && dropdownRef.value) {
-      const dropdown = dropdownMenuRef.value
-      const wrapper = dropdownRef.value
-      const wrapperRect = wrapper.getBoundingClientRect()
-      const dropdownWidth = dropdown.offsetWidth
-      const viewportWidth = window.innerWidth
-      
-      // 计算居中时下拉菜单右边界位置
-      const centerRight = wrapperRect.left + (wrapperRect.width / 2) + (dropdownWidth / 2)
-      
-      // 如果超出视口右边界，则右对齐
-      alignRight.value = centerRight > viewportWidth - 16
-    }
-  })
+function updateDropdownPosition() {
+  if (!dropdownMenuRef.value || !dropdownRef.value) return
+  const dropdown = dropdownMenuRef.value
+  const wrapper = dropdownRef.value
+  const wrapperRect = wrapper.getBoundingClientRect()
+  const dropdownWidth = dropdown.offsetWidth
+  const viewportWidth = window.innerWidth
+
+  // 计算居中时下拉菜单右边界位置
+  const centerRight = wrapperRect.left + (wrapperRect.width / 2) + (dropdownWidth / 2)
+
+  // 如果超出视口右边界，则右对齐
+  alignRight.value = centerRight > viewportWidth - 16
 }
 
 // 切换下拉菜单
 function toggleDropdown() {
+  // 先确定展开方向，再开始展开动画，避免从居中位置横向滑到右对齐位置
+  if (!isOpen.value) updateDropdownPosition()
   isOpen.value = !isOpen.value
-  if (isOpen.value) {
-    checkDropdownPosition()
-  }
 }
 
 // 选择布局
@@ -109,10 +105,13 @@ watch(isOpen, async (open) => {
 
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
+  nextTick(updateDropdownPosition)
+  window.addEventListener('resize', updateDropdownPosition)
 })
 
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside)
+  window.removeEventListener('resize', updateDropdownPosition)
 })
 </script>
 
@@ -319,28 +318,36 @@ onUnmounted(() => {
   padding: 10px;
   opacity: 0;
   visibility: hidden;
-  transform: translateX(-50%) scale(0.95);
+  transform: translateX(-50%) translateY(-8px) scale(0.88);
   transform-origin: top center;
-  transition: all 0.15s ease;
+  transition:
+    opacity var(--panel-motion-duration) var(--panel-motion-ease),
+    transform var(--panel-motion-duration) var(--panel-motion-ease),
+    visibility 0s linear var(--panel-motion-duration);
+  will-change: transform, opacity;
   z-index: 100;
 }
 
 .layout-switcher-wrapper.open .layout-dropdown {
   opacity: 1;
   visibility: visible;
-  transform: translateX(-50%) scale(1);
+  transform: translateX(-50%) translateY(0) scale(1);
+  transition:
+    opacity var(--panel-motion-duration) var(--panel-motion-ease),
+    transform var(--panel-motion-duration) var(--panel-motion-ease),
+    visibility 0s linear 0s;
 }
 
 /* 右对齐模式 - 当下拉菜单会超出右边界时 */
 .layout-dropdown.align-right {
   left: auto;
   right: 0;
-  transform: scale(0.95);
+  transform: translateY(-8px) scale(0.88);
   transform-origin: top right;
 }
 
 .layout-switcher-wrapper.open .layout-dropdown.align-right {
-  transform: scale(1);
+  transform: translateY(0) scale(1);
 }
 
 /* 四宫格布局 */
