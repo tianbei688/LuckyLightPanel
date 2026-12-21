@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useConfigStore } from '@/stores/config'
 import { useNavStore } from '@/stores/nav'
 import { Settings, Moon, Sun, Pencil, Clock, Zap, ChevronDown, Check } from 'lucide-vue-next'
@@ -14,6 +14,9 @@ const logo = computed(() => navStore.panelLogo)
 
 // 主题下拉菜单状态
 const themeDropdownOpen = ref(false)
+const themeMenuRef = ref<HTMLElement | null>(null)
+const themeHoverKey = ref<string | null>(null)
+const themeHighlightStyle = ref<Record<string, string>>({ opacity: '0' })
 
 // 主题选项列表
 const themeOptions: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
@@ -45,6 +48,43 @@ function selectTheme(theme: ThemeMode) {
   configStore.setTheme(theme)
   themeDropdownOpen.value = false
 }
+
+// 找到指定主题选项的 DOM
+function getThemeOptionElement(key: string): HTMLElement | null {
+  return themeMenuRef.value?.querySelector<HTMLElement>(`[data-theme-key="${key}"]`) ?? null
+}
+
+// 把高亮框移动到指定主题选项
+function moveThemeHighlight(key: string) {
+  const option = getThemeOptionElement(key)
+  if (!option) return
+  themeHighlightStyle.value = {
+    transform: `translate(${option.offsetLeft}px, ${option.offsetTop}px)`,
+    width: `${option.offsetWidth}px`,
+    height: `${option.offsetHeight}px`,
+    opacity: '1',
+  }
+}
+
+function handleThemeOptionEnter(key: string) {
+  themeHoverKey.value = key
+  moveThemeHighlight(key)
+}
+
+// 鼠标离开主题菜单后回到当前选中的主题
+function resetThemeHighlight() {
+  themeHoverKey.value = null
+  moveThemeHighlight(configStore.theme)
+}
+
+watch(themeDropdownOpen, async (open) => {
+  if (!open) {
+    themeHoverKey.value = null
+    return
+  }
+  await nextTick()
+  if (!themeHoverKey.value) resetThemeHighlight()
+})
 
 // 点击外部关闭下拉菜单
 function closeThemeDropdown(event: MouseEvent) {
@@ -188,12 +228,24 @@ function openSettings() {
             leave-active-class="dropdown-leave"
             leave-to-class="dropdown-leave-to"
           >
-            <div v-if="themeDropdownOpen" class="theme-dropdown">
+            <div
+              v-if="themeDropdownOpen"
+              ref="themeMenuRef"
+              class="theme-dropdown"
+              @mouseleave="resetThemeHighlight"
+            >
+              <div
+                class="theme-option-highlight"
+                :style="themeHighlightStyle"
+                aria-hidden="true"
+              ></div>
               <button
                 v-for="option in themeOptions"
                 :key="option.value"
                 class="theme-option"
-                :class="{ active: configStore.theme === option.value }"
+                :data-theme-key="option.value"
+                :class="{ active: configStore.theme === option.value && (themeHoverKey === null || themeHoverKey === option.value), 'is-hot': themeHoverKey === option.value }"
+                @mouseenter="handleThemeOptionEnter(option.value)"
                 @click="selectTheme(option.value)"
               >
                 <component :is="option.icon" class="option-icon" />
@@ -621,6 +673,8 @@ function openSettings() {
 }
 
 .theme-option {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -642,6 +696,44 @@ function openSettings() {
 .theme-option.active {
   background: hsl(var(--neon-cyan) / 0.1);
   color: hsl(var(--neon-cyan));
+}
+
+/* 跟随鼠标移动的青色高亮框 */
+.theme-option-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+  border-radius: calc(var(--card-radius) - 0.375rem);
+  border: 1px solid rgba(6, 182, 212, 0.26);
+  background: rgba(6, 182, 212, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 12px -6px rgba(6, 182, 212, 0.35);
+  opacity: 0;
+  transition:
+    transform 220ms cubic-bezier(0.22, 0.8, 0.28, 1),
+    width 220ms cubic-bezier(0.22, 0.8, 0.28, 1),
+    height 220ms cubic-bezier(0.22, 0.8, 0.28, 1),
+    opacity 120ms ease;
+  will-change: transform, width, height;
+}
+
+/* 主题选项本身的背景交给移动高亮框，文字/勾选标记继续保留 */
+.theme-option,
+.theme-option:hover,
+.theme-option.active,
+.theme-option.is-hot {
+  background: transparent !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.theme-option.active,
+.theme-option.is-hot {
+  color: hsl(var(--neon-cyan)) !important;
 }
 
 .option-icon {
