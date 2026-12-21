@@ -30,6 +30,26 @@
   border-radius: var(--card-radius) !important;
 }
 
+/* 顶栏徽章与卡片共用同一套抬起弹簧动画 */
+.group-badge,
+.network-badge,
+.layout-badge,
+.overview-badge {
+  transition:
+    transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 300ms ease,
+    border-color 300ms ease,
+    background 300ms ease,
+    color 300ms ease !important;
+}
+
+.group-badge:hover,
+.network-badge:hover,
+.layout-badge:hover,
+.overview-badge:hover {
+  transform: translateY(-4px) scale(1.01) !important;
+}
+
 /* 悬停 / 聚焦 */
 .glass-search:hover,
 .glass-search:focus-within,
@@ -111,4 +131,12 @@
 
 .link-dropdown .link-dropdown-item {
   border-radius: calc(var(--card-radius) - 0.5rem) !important;
+}
+
+/* 跟随高亮的选项本身不再抬起/投影，避免和移动高亮框错位 */
+.group-dropdown .group-option,
+.network-dropdown .network-option,
+.layout-dropdown .layout-option {
+  transform: none !important;
+  box-shadow: none !important;
 }

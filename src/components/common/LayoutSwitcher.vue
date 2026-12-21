@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, computed, nextTick, watch } from 'vue'
 import { useConfigStore } from '@/stores/config'
 import type { LayoutMode } from '@/types'
 
@@ -9,6 +9,9 @@ const isOpen = ref(false)
 const dropdownRef = ref<HTMLElement | null>(null)
 const dropdownMenuRef = ref<HTMLElement | null>(null)
 const alignRight = ref(false)
+const gridRef = ref<HTMLElement | null>(null)
+const hoverKey = ref<string | null>(null)
+const highlightStyle = ref<Record<string, string>>({ opacity: '0' })
 
 // 布局选项配置 - 四种布局
 const layoutOptions: { value: LayoutMode; label: string; icon: string; desc: string }[] = [
@@ -67,6 +70,43 @@ function handleClickOutside(event: MouseEvent) {
   }
 }
 
+// 找到指定布局选项的 DOM
+function getLayoutOptionElement(key: string): HTMLElement | null {
+  return gridRef.value?.querySelector<HTMLElement>(`[data-layout-key="${key}"]`) ?? null
+}
+
+// 把高亮框移动到指定布局选项
+function moveLayoutHighlight(key: string) {
+  const option = getLayoutOptionElement(key)
+  if (!option) return
+  highlightStyle.value = {
+    transform: `translate(${option.offsetLeft}px, ${option.offsetTop}px)`,
+    width: `${option.offsetWidth}px`,
+    height: `${option.offsetHeight}px`,
+    opacity: '1',
+  }
+}
+
+function handleLayoutOptionEnter(key: string) {
+  hoverKey.value = key
+  moveLayoutHighlight(key)
+}
+
+// 鼠标离开网格后回到当前选中的布局
+function resetLayoutHighlight() {
+  hoverKey.value = null
+  moveLayoutHighlight(currentLayout.value)
+}
+
+watch(isOpen, async (open) => {
+  if (!open) {
+    hoverKey.value = null
+    return
+  }
+  await nextTick()
+  if (!hoverKey.value) resetLayoutHighlight()
+})
+
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
 })
@@ -90,12 +130,23 @@ onUnmounted(() => {
     
     <!-- 四宫格下拉菜单 -->
     <div ref="dropdownMenuRef" class="layout-dropdown" :class="{ 'align-right': alignRight }">
-      <div class="layout-grid">
+      <div
+        ref="gridRef"
+        class="layout-grid"
+        @mouseleave="resetLayoutHighlight"
+      >
+        <div
+          class="layout-option-highlight"
+          :style="highlightStyle"
+          aria-hidden="true"
+        ></div>
         <button
           v-for="option in layoutOptions"
           :key="option.value"
           class="layout-option"
-          :class="{ active: currentLayout === option.value }"
+          :data-layout-key="option.value"
+          :class="{ active: currentLayout === option.value, 'is-hot': hoverKey === option.value }"
+          @mouseenter="handleLayoutOptionEnter(option.value)"
           @click="selectLayout(option.value)"
         >
           <!-- 布局预览图标 -->
@@ -297,6 +348,8 @@ onUnmounted(() => {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
+  position: relative;
+  isolation: isolate;
 }
 
 /* 布局选项 */
@@ -314,6 +367,7 @@ onUnmounted(() => {
   cursor: pointer;
   transition: all 0.2s ease;
   position: relative;
+  z-index: 1;
 }
 
 .layout-option::before {
@@ -925,6 +979,47 @@ onUnmounted(() => {
   box-shadow: 
     0 8px 32px rgba(0, 0, 0, 0.4),
     inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+/* 跟随鼠标移动的青色高亮框 */
+.layout-option-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+  border-radius: calc(var(--card-radius) - 0.625rem);
+  border: 1px solid rgba(6, 182, 212, 0.26);
+  background: rgba(6, 182, 212, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 12px -6px rgba(6, 182, 212, 0.35);
+  opacity: 0;
+  transition:
+    transform 220ms cubic-bezier(0.22, 0.8, 0.28, 1),
+    width 220ms cubic-bezier(0.22, 0.8, 0.28, 1),
+    height 220ms cubic-bezier(0.22, 0.8, 0.28, 1),
+    opacity 120ms ease;
+  will-change: transform, width, height;
+}
+
+/* 选项自己的背景/边框/光晕交给移动高亮层绘制，选中点与预览强调仍保留 */
+.layout-option,
+.layout-option:hover,
+.layout-option.active,
+.layout-option.is-hot {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.layout-option::before {
+  opacity: 0 !important;
+}
+
+.layout-option.is-hot {
+  color: #06b6d4 !important;
 }
 
 /* 响应式 */

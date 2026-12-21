@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
 import { useConfigStore } from '@/stores/config'
 import { useNavStore } from '@/stores/nav'
 import type { NetworkMode } from '@/types'
@@ -9,6 +9,9 @@ const navStore = useNavStore()
 
 const isOpen = ref(false)
 const dropdownRef = ref<HTMLElement | null>(null)
+const menuRef = ref<HTMLElement | null>(null)
+const hoverKey = ref<string | null>(null)
+const highlightStyle = ref<Record<string, string>>({ opacity: '0' })
 
 // 网络模式选项
 const networkModeOptions: { value: NetworkMode; label: string; icon: string }[] = [
@@ -66,6 +69,43 @@ function handleClickOutside(event: MouseEvent) {
   }
 }
 
+// 找到指定网络模式对应的选项 DOM
+function getOptionElement(key: string): HTMLElement | null {
+  return menuRef.value?.querySelector<HTMLElement>(`[data-mode-key="${key}"]`) ?? null
+}
+
+// 把高亮框移动到指定选项
+function moveHighlight(key: string) {
+  const option = getOptionElement(key)
+  if (!option) return
+  highlightStyle.value = {
+    transform: `translate(${option.offsetLeft}px, ${option.offsetTop}px)`,
+    width: `${option.offsetWidth}px`,
+    height: `${option.offsetHeight}px`,
+    opacity: '1',
+  }
+}
+
+function handleOptionEnter(key: string) {
+  hoverKey.value = key
+  moveHighlight(key)
+}
+
+// 鼠标离开菜单后回到当前选中的网络模式
+function resetHighlight() {
+  hoverKey.value = null
+  moveHighlight(configStore.networkMode)
+}
+
+watch(isOpen, async (open) => {
+  if (!open) {
+    hoverKey.value = null
+    return
+  }
+  await nextTick()
+  if (!hoverKey.value) resetHighlight()
+})
+
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
 })
@@ -87,12 +127,23 @@ onUnmounted(() => {
       <i class="fas fa-caret-down switch-icon"></i>
     </button>
     
-    <div class="network-dropdown">
+    <div
+      ref="menuRef"
+      class="network-dropdown"
+      @mouseleave="resetHighlight"
+    >
+      <div
+        class="network-option-highlight"
+        :style="highlightStyle"
+        aria-hidden="true"
+      ></div>
       <button
         v-for="option in networkModeOptions"
         :key="option.value"
         class="network-option"
-        :class="{ active: configStore.networkMode === option.value }"
+        :data-mode-key="option.value"
+        :class="{ active: configStore.networkMode === option.value && (hoverKey === null || hoverKey === option.value), 'is-hot': hoverKey === option.value }"
+        @mouseenter="handleOptionEnter(option.value)"
         @click="selectMode(option.value)"
       >
         <i :class="option.icon" class="option-icon"></i>
@@ -186,6 +237,8 @@ onUnmounted(() => {
 .network-option {
   display: flex;
   align-items: center;
+  position: relative;
+  z-index: 1;
   gap: 8px;
   width: 100%;
   padding: 8px 12px;
@@ -289,6 +342,41 @@ onUnmounted(() => {
   box-shadow: 
     0 8px 32px rgba(0, 0, 0, 0.4),
     inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+/* 跟随鼠标移动的紫色高亮框 */
+.network-option-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+  border-radius: calc(var(--card-radius) - 0.375rem);
+  border: 1px solid rgba(168, 85, 247, 0.28);
+  background: rgba(168, 85, 247, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 12px -6px rgba(168, 85, 247, 0.4);
+  opacity: 0;
+  transition:
+    transform 220ms cubic-bezier(0.22, 0.8, 0.28, 1),
+    width 220ms cubic-bezier(0.22, 0.8, 0.28, 1),
+    height 220ms cubic-bezier(0.22, 0.8, 0.28, 1),
+    opacity 120ms ease;
+  will-change: transform, width, height;
+}
+
+.network-option.active,
+.network-option.is-hot {
+  color: #a855f7 !important;
+}
+
+.network-option,
+.network-option:hover,
+.network-option.active,
+.network-option.is-hot {
+  background: transparent !important;
 }
 
 /* 响应式 */
