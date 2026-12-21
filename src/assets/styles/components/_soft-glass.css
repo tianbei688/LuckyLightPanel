@@ -155,3 +155,25 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     inset 0 -1px 0 rgba(255, 255, 255, 0.04) !important;
 }
+
+/* 防闪烁：玻璃表面使用稳定的合成层；卡片内部子元素不再各自申请 will-change */
+.cyber-card,
+.docker-card,
+.service-card,
+.header-left,
+.header-right,
+.glass-search,
+.search-box .search-input,
+.group-badge,
+.network-badge,
+.layout-badge,
+.overview-badge {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.cyber-card.cyber-card *,
+.docker-card.docker-card *,
+.service-card.service-card * {
+  will-change: auto !important;
+}
