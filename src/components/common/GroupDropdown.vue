@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import type { Group } from '@/types'
 
 const props = defineProps<{
@@ -15,6 +15,9 @@ const emit = defineEmits<{
 
 const isOpen = ref(false)
 const dropdownRef = ref<HTMLElement | null>(null)
+const menuRef = ref<HTMLElement | null>(null)
+const hoverKey = ref<string | null>(null)
+const highlightStyle = ref<Record<string, string>>({ opacity: '0' })
 
 // 当前选中的分组（规范化为数组）
 const selectedGroups = computed<string[]>(() => {
@@ -34,6 +37,12 @@ function isGroupSelected(key: string): boolean {
   if (key === 'all') return isAllSelected.value
   return selectedGroups.value.includes(key)
 }
+
+// 当前应该停在哪个选项上（没有悬停时停在这里）
+const activeKey = computed(() => {
+  if (isAllSelected.value) return 'all'
+  return selectedGroups.value[0] || 'all'
+})
 
 // 获取显示文本
 const displayText = computed(() => {
@@ -98,6 +107,46 @@ function handleClickOutside(event: MouseEvent) {
   }
 }
 
+// 找到指定分组对应的选项 DOM
+function getOptionElement(key: string): HTMLElement | null {
+  return menuRef.value?.querySelector<HTMLElement>(`[data-group-key="${key}"]`) ?? null
+}
+
+// 把蓝色高亮框移动到指定选项
+function moveHighlight(key: string) {
+  const option = getOptionElement(key)
+  if (!option) return
+
+  highlightStyle.value = {
+    transform: `translate(${option.offsetLeft}px, ${option.offsetTop}px)`,
+    width: `${option.offsetWidth}px`,
+    height: `${option.offsetHeight}px`,
+    opacity: '1',
+  }
+}
+
+// 鼠标进入某个选项
+function handleOptionEnter(key: string) {
+  hoverKey.value = key
+  moveHighlight(key)
+}
+
+// 鼠标离开菜单后回到当前选中的选项
+function resetHighlight() {
+  hoverKey.value = null
+  moveHighlight(activeKey.value)
+}
+
+// 打开下拉时把高亮框放到当前选中项
+watch(isOpen, async (open) => {
+  if (!open) {
+    hoverKey.value = null
+    return
+  }
+  await nextTick()
+  if (!hoverKey.value) resetHighlight()
+})
+
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
 })
@@ -120,11 +169,24 @@ onUnmounted(() => {
       <i class="fas fa-caret-down switch-icon"></i>
     </button>
     
-    <div class="group-dropdown">
+    <div
+      ref="menuRef"
+      class="group-dropdown"
+      @mouseleave="resetHighlight"
+    >
+      <!-- 跟随鼠标移动的蓝色高亮框 -->
+      <div
+        class="group-option-highlight"
+        :style="highlightStyle"
+        aria-hidden="true"
+      ></div>
+
       <!-- 全部选项 -->
       <button
         class="group-option"
-        :class="{ active: isAllSelected }"
+        data-group-key="all"
+        :class="{ active: isAllSelected && (hoverKey === null || hoverKey === 'all'), 'is-hot': hoverKey === 'all' }"
+        @mouseenter="handleOptionEnter('all')"
         @click="onGroupClick('all')"
       >
         <i class="fas fa-layer-group option-icon"></i>
@@ -138,7 +200,9 @@ onUnmounted(() => {
         v-for="group in groups.filter(g => g.key !== 'all')"
         :key="group.key"
         class="group-option"
-        :class="{ active: isGroupSelected(group.key) }"
+        :data-group-key="group.key"
+        :class="{ active: isGroupSelected(group.key) && (hoverKey === null || hoverKey === group.key), 'is-hot': hoverKey === group.key }"
+        @mouseenter="handleOptionEnter(group.key)"
       >
         <!-- 左侧：点击切换单选 -->
         <button class="option-main" @click="onGroupClick(group.key)">
@@ -219,8 +283,8 @@ onUnmounted(() => {
     0 0 12px -4px rgba(6, 182, 212, 0.3);
 }
 
-.color-cyan .group-option.active {
-  background: rgba(6, 182, 212, 0.15);
+.color-cyan .group-option.active,
+.color-cyan .group-option.is-hot {
   color: #06b6d4;
 }
 
@@ -241,8 +305,8 @@ onUnmounted(() => {
     0 0 12px -4px rgba(36, 150, 237, 0.3);
 }
 
-.color-docker .group-option.active {
-  background: rgba(36, 150, 237, 0.15);
+.color-docker .group-option.active,
+.color-docker .group-option.is-hot {
   color: #2496ed;
 }
 
@@ -263,8 +327,8 @@ onUnmounted(() => {
     0 0 12px -4px rgba(16, 185, 129, 0.3);
 }
 
-.color-green .group-option.active {
-  background: rgba(16, 185, 129, 0.15);
+.color-green .group-option.active,
+.color-green .group-option.is-hot {
   color: #10b981;
 }
 
@@ -306,6 +370,8 @@ onUnmounted(() => {
 
 /* 下拉选项容器 */
 .group-option {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   width: 100%;
@@ -314,6 +380,45 @@ onUnmounted(() => {
   font-size: 13px;
   transition: all 0.15s ease;
   overflow: hidden;
+}
+
+/* 跟随鼠标移动的蓝色高亮框 */
+.group-option-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+  border-radius: calc(var(--card-radius) - 0.375rem);
+  border: 1px solid rgba(6, 182, 212, 0.26);
+  background: rgba(6, 182, 212, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 12px -6px rgba(6, 182, 212, 0.35);
+  opacity: 0;
+  transition:
+    transform 220ms cubic-bezier(0.22, 0.8, 0.28, 1),
+    width 220ms cubic-bezier(0.22, 0.8, 0.28, 1),
+    height 220ms cubic-bezier(0.22, 0.8, 0.28, 1),
+    opacity 120ms ease;
+  will-change: transform, width, height;
+}
+
+.color-docker .group-option-highlight {
+  border-color: rgba(36, 150, 237, 0.26);
+  background: rgba(36, 150, 237, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 12px -6px rgba(36, 150, 237, 0.35);
+}
+
+.color-green .group-option-highlight {
+  border-color: rgba(16, 185, 129, 0.26);
+  background: rgba(16, 185, 129, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 12px -6px rgba(16, 185, 129, 0.35);
 }
 
 /* 全部选项（button形式） */
@@ -543,5 +648,17 @@ button.group-option:hover {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+}
+
+/* 选项本身不再绘制背景，统一交给移动的 group-option-highlight */
+.group-option,
+.group-option:hover,
+.group-option.active,
+.group-option.is-hot,
+button.group-option:hover,
+.option-main,
+.option-main:hover,
+.option-checkbox:hover {
+  background: transparent !important;
 }
 </style>

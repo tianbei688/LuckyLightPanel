@@ -26,7 +26,8 @@
 
 /* 动画工具类 */
 .animate-fade-in-up {
-  animation: fadeInUp var(--duration-slow) var(--ease-out) forwards;
+  /* 使用 backwards：入场结束后不再占用 transform，避免覆盖卡片的 :hover 抬起动画 */
+  animation: fadeInUp var(--duration-slow) var(--ease-out) backwards;
   /* 移除了动画延迟，所有卡片将同时淡入，避免依次闪烁效果 */
 }
 
