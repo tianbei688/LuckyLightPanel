@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, nextTick, watch } from 'vue'
 import { useConfigStore, PRESET_BACKGROUNDS } from '@/stores/config'
-import { X, Sun, Moon, Pencil, RotateCcw, Palette, Eye, Check, Image, Github, Search, Globe } from 'lucide-vue-next'
+import { X, Sun, Moon, Pencil, Palette, Eye, Check, Image, Github, Search, Globe } from 'lucide-vue-next'
 import type { ThemeMode } from '@/types'
 
 // 导入本地图标
@@ -95,8 +95,6 @@ function createHighlightGroup() {
 }
 
 const themeHL = createHighlightGroup()
-const presetBgHL = createHighlightGroup()
-const serverBgHL = createHighlightGroup()
 const displayHL = createHighlightGroup()
 const searchHL = createHighlightGroup()
 const engineHL = createHighlightGroup()
@@ -108,20 +106,6 @@ const {
   enter: enterThemeOption,
   reset: resetThemeHighlight,
 } = themeHL
-const {
-  containerRef: presetBgGridRef,
-  hoverKey: presetBgHoverKey,
-  style: presetBgHighlightStyle,
-  enter: enterPresetBgOption,
-  reset: resetPresetBgHighlight,
-} = presetBgHL
-const {
-  containerRef: serverBgGridRef,
-  hoverKey: serverBgHoverKey,
-  style: serverBgHighlightStyle,
-  enter: enterServerBgOption,
-  reset: resetServerBgHighlight,
-} = serverBgHL
 const {
   containerRef: displayToggleRef,
   hoverKey: displayHoverKey,
@@ -150,8 +134,6 @@ watch(
     if (!open) return
     await nextTick()
     resetThemeHighlight(configStore.theme)
-    resetPresetBgHighlight(configStore.config.background)
-    resetServerBgHighlight(configStore.config.background)
     resetEngineHighlight(configStore.searchEngine)
     resetDisplayHighlight()
     resetSearchHighlight()
@@ -188,15 +170,25 @@ watch(
       <div class="panel-border-glow" />
       <div class="panel-border-blur" />
       
-      <!-- 头部 -->
+      <!-- 顶部渐进模糊层 -->
+      <div class="panel-top-blur" aria-hidden="true">
+        <div class="panel-blur-layer panel-blur-1"></div>
+        <div class="panel-blur-layer panel-blur-2"></div>
+        <div class="panel-blur-layer panel-blur-3"></div>
+      </div>
+
+      <!-- 头部：开源地址与关闭按钮 -->
       <div class="panel-header">
-        <h2 class="panel-title">
-          <div class="title-icon-box">
-            <span>⚙️</span>
-          </div>
-          设置
-        </h2>
-        <button class="close-btn" @click="close">
+        <a
+          href="https://github.com/gdy666/LuckyLightPanel"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="panel-header-link glass-capsule"
+        >
+          <Github class="header-link-icon" />
+          <span>开源地址</span>
+        </a>
+        <button class="close-btn glass-capsule" @click="close" title="关闭设置" aria-label="关闭设置">
           <X class="close-icon" />
         </button>
       </div>
@@ -251,21 +243,14 @@ watch(
             <span class="section-emoji">🌅</span>
             <h3 class="section-title">背景</h3>
           </div>
-          <div
-            ref="presetBgGridRef"
-            class="bg-grid"
-            @mouseleave="resetPresetBgHighlight(configStore.config.background)"
-          >
-            <div class="settings-option-highlight" :style="presetBgHighlightStyle" aria-hidden="true"></div>
+          <div class="bg-grid">
             <button
               v-for="bg in PRESET_BACKGROUNDS"
               :key="bg.id"
               class="bg-option"
-              :data-settings-key="bg.id"
-              :class="{ active: configStore.config.background === bg.id, 'is-hot': presetBgHoverKey === bg.id }"
+              :class="{ active: configStore.config.background === bg.id }"
               :style="{ background: bg.value, boxShadow: configStore.config.background === bg.id ? '0 0 15px hsl(var(--neon-cyan) / 0.5)' : 'none' }"
               :title="bg.name"
-              @mouseenter="enterPresetBgOption(bg.id)"
               @click="configStore.setBackground(bg.id)"
             >
               <!-- 选中标记 -->
@@ -281,21 +266,14 @@ watch(
               <Image class="section-icon green" />
               <h4 class="section-subtitle">服务器图片</h4>
             </div>
-            <div
-              ref="serverBgGridRef"
-              class="bg-grid"
-              @mouseleave="resetServerBgHighlight(configStore.config.background)"
-            >
-              <div class="settings-option-highlight" :style="serverBgHighlightStyle" aria-hidden="true"></div>
+            <div class="bg-grid">
               <button
                 v-for="bg in serverBackgrounds"
                 :key="bg.id"
                 class="bg-option bg-image-option"
-                :data-settings-key="bg.id"
-                :class="{ active: configStore.config.background === bg.id, 'is-hot': serverBgHoverKey === bg.id }"
+                :class="{ active: configStore.config.background === bg.id }"
                 :style="{ backgroundImage: `url(${bg.value})`, boxShadow: configStore.config.background === bg.id ? '0 0 15px hsl(var(--neon-cyan) / 0.5)' : 'none' }"
                 :title="bg.name"
-                @mouseenter="enterServerBgOption(bg.id)"
                 @click="configStore.setBackground(bg.id)"
               >
                 <!-- 选中标记 -->
@@ -325,12 +303,12 @@ watch(
               :class="{ 'is-hot': displayHoverKey === 'showHeader' }"
               data-settings-key="showHeader"
               @mouseenter="enterDisplayOption('showHeader')"
+              @click="configStore.updateConfig('showHeader', !configStore.showHeader)"
             >
               <span class="toggle-label">显示页头</span>
               <div 
                 class="switch-modern"
                 :class="{ active: configStore.showHeader }"
-                @click="configStore.updateConfig('showHeader', !configStore.showHeader)"
               />
             </label>
             <!-- 隐藏页头时的提示 -->
@@ -344,12 +322,12 @@ watch(
               :class="{ 'is-hot': displayHoverKey === 'showDescription' }"
               data-settings-key="showDescription"
               @mouseenter="enterDisplayOption('showDescription')"
+              @click="configStore.updateConfig('showDescription', !configStore.showDescription)"
             >
               <span class="toggle-label">显示描述</span>
               <div 
                 class="switch-modern"
                 :class="{ active: configStore.showDescription }"
-                @click="configStore.updateConfig('showDescription', !configStore.showDescription)"
               />
             </label>
             
@@ -359,12 +337,12 @@ watch(
               :class="{ 'is-hot': displayHoverKey === 'showTime' }"
               data-settings-key="showTime"
               @mouseenter="enterDisplayOption('showTime')"
+              @click="configStore.updateConfig('showTime', !configStore.showTime)"
             >
               <span class="toggle-label">显示时间</span>
               <div 
                 class="switch-modern"
                 :class="{ active: configStore.showTime }"
-                @click="configStore.updateConfig('showTime', !configStore.showTime)"
               />
             </label>
           </div>
@@ -389,12 +367,12 @@ watch(
               :class="{ 'is-hot': searchHoverKey === 'showSearch' }"
               data-settings-key="showSearch"
               @mouseenter="enterSearchOption('showSearch')"
+              @click="configStore.updateConfig('showSearch', !configStore.showSearch)"
             >
               <span class="toggle-label">显示搜索栏</span>
               <div 
                 class="switch-modern"
                 :class="{ active: configStore.showSearch }"
-                @click="configStore.updateConfig('showSearch', !configStore.showSearch)"
               />
             </label>
           </div>
@@ -459,24 +437,6 @@ watch(
         </section>
       </div>
 
-      <!-- 底部 -->
-      <div class="panel-footer">
-        <button class="reset-btn" @click="configStore.resetConfig()">
-          <RotateCcw class="reset-icon" />
-          <span>重置所有设置</span>
-        </button>
-        
-        <!-- 开源地址 -->
-        <a 
-          href="https://github.com/gdy666/LuckyLightPanel" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          class="github-link"
-        >
-          <Github class="github-icon" />
-          <span>开源地址</span>
-        </a>
-      </div>
     </div>
   </Transition>
 </template>
@@ -551,59 +511,127 @@ watch(
   background: linear-gradient(to bottom, transparent, hsl(var(--neon-cyan) / 0.8), transparent);
 }
 
-/* 头部 */
+/* 顶部渐进模糊（澎湃风格）：三层不同半径的模糊由强到弱叠加，向下渐隐 */
+.panel-top-blur {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 112px;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: var(--card-radius) var(--card-radius) 0 0;
+}
+
+.panel-blur-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.panel-blur-1 {
+  backdrop-filter: blur(3px) saturate(120%);
+  -webkit-backdrop-filter: blur(3px) saturate(120%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.88) 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.88) 45%, transparent 100%);
+}
+
+.panel-blur-2 {
+  backdrop-filter: blur(9px) saturate(130%);
+  -webkit-backdrop-filter: blur(9px) saturate(130%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.52) 42%, transparent 86%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.52) 42%, transparent 86%);
+}
+
+.panel-blur-3 {
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.26) 38%, transparent 68%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.26) 38%, transparent 68%);
+}
+
+/* 头部：开源地址与关闭按钮，做成玻璃胶囊并悬浮在渐进模糊层上方 */
 .panel-header {
-  flex-shrink: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
   padding: 1rem 1.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid hsl(var(--neon-cyan) / 0.2);
+  border-bottom: none;
+  pointer-events: none;
 }
 
-.panel-title {
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: hsl(var(--text-primary));
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
+.panel-header > * {
+  pointer-events: auto;
 }
 
-.title-icon-box {
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.5rem;
-  background: linear-gradient(135deg, hsl(var(--neon-cyan)), hsl(var(--neon-purple)));
-  display: flex;
+.panel-header-link,
+.close-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 15px hsl(var(--neon-cyan) / 0.4);
+  gap: 0.45rem;
+  height: 2.25rem;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--soft-glass-border)) !important;
+  background: color-mix(in srgb, hsl(var(--soft-glass-bg)) 18%, transparent) !important;
+  box-shadow: var(--soft-glass-shadow) !important;
+  color: hsl(var(--text-primary)) !important;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 300ms ease,
+    border-color 300ms ease,
+    background 300ms ease,
+    color 300ms ease !important;
 }
 
-.title-icon-box span {
-  font-size: 0.875rem;
-  color: white;
+.panel-header-link {
+  padding: 0 0.9rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
 .close-btn {
-  padding: 0.5rem;
-  border-radius: 0.75rem;
-  border: 1px solid hsl(var(--glass-border));
-  background: hsl(var(--glass-bg));
-  color: hsl(var(--text-muted));
-  transition: all 200ms;
+  width: 2.25rem;
 }
 
+.panel-header-link:hover,
 .close-btn:hover {
-  color: hsl(var(--neon-pink));
-  border-color: hsl(var(--neon-pink) / 0.4);
-  transform: rotate(90deg);
+  transform: translateY(-4px) scale(1.01) !important;
+  border-color: hsl(var(--soft-glass-border-hover)) !important;
+  background:
+    radial-gradient(120% 120% at 0% 0%, hsl(var(--soft-glass-highlight)) 0%, transparent 58%),
+    color-mix(in srgb, hsl(var(--soft-glass-bg-hover)) 38%, transparent) !important;
+  box-shadow: var(--soft-glass-shadow-hover) !important;
+  color: hsl(var(--text-primary)) !important;
+}
+
+.close-btn:hover .close-icon {
+  transform: none;
 }
 
 .close-icon {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.header-link-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex-shrink: 0;
+}
+
+/* 开源地址是链接，不显示全局 a 的下划线伪元素 */
+.panel-header-link::after {
+  content: none !important;
+  display: none !important;
 }
 
 /* 内容区 */
@@ -611,7 +639,7 @@ watch(
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 1.25rem;
+  padding: 7rem 1.25rem 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -1058,19 +1086,6 @@ watch(
 
 .theme-option:hover .option-icon-box {
   transform: none;
-}
-
-.bg-option,
-.bg-option:hover,
-.bg-option.active {
-  transform: none !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-
-.bg-option:hover,
-.bg-option.active {
-  opacity: 1;
 }
 
 .toggle-item,
