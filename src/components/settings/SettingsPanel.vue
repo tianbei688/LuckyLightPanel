@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, nextTick, watch } from 'vue'
-import { useConfigStore, PRESET_BACKGROUNDS } from '@/stores/config'
-import { X, Sun, Moon, Pencil, Palette, Eye, Check, Image, Github, Search, Globe } from 'lucide-vue-next'
+import { useConfigStore } from '@/stores/config'
+import { X, Sun, Moon, Pencil, Palette, Eye, Check, Github, Search, Globe } from 'lucide-vue-next'
 import type { ThemeMode } from '@/types'
 
 // 导入本地图标
@@ -16,9 +16,6 @@ const configStore = useConfigStore()
 
 const isOpen = computed(() => configStore.settingsPanelOpen)
 
-// 服务器背景图片
-const serverBackgrounds = computed(() => configStore.serverBackgrounds)
-
 function close() {
   configStore.toggleSettingsPanel(false)
 }
@@ -30,11 +27,6 @@ const themeOptions: { value: ThemeMode; label: string; icon: typeof Sun; color: 
   { value: 'sketch-light', label: '素描浅', icon: Pencil, color: 'var(--neon-blue)' },
   { value: 'sketch-dark', label: '素描深', icon: Pencil, color: 'var(--neon-cyan)' }
 ]
-
-// 是否为素描主题（素描主题不支持自定义背景）
-const isSketchTheme = computed(() => 
-  configStore.theme === 'sketch-light' || configStore.theme === 'sketch-dark'
-)
 
 // 搜索引擎选项（与 SearchBar.vue 保持一致）
 const SEARCH_ENGINES = [
@@ -166,9 +158,9 @@ watch(
     leave-to-class="panel-leave-to"
   >
     <div v-if="isOpen" class="settings-panel cyber-panel">
-      <!-- 霓虹边框效果 -->
-      <div class="panel-border-glow" />
-      <div class="panel-border-blur" />
+      <!-- 与主界面卡片一致的玻璃透射柔光与玻璃包边 -->
+      <div class="panel-glass-shine" aria-hidden="true" />
+      <div class="panel-glass-edge" aria-hidden="true" />
       
       <!-- 顶部渐进模糊层 -->
       <div class="panel-top-blur" aria-hidden="true">
@@ -235,54 +227,6 @@ watch(
               <span class="option-label" :class="{ active: configStore.theme === option.value }">{{ option.label }}</span>
             </button>
           </div>
-        </section>
-
-        <!-- 背景设置 -->
-        <section v-if="!isSketchTheme" class="settings-section">
-          <div class="section-header">
-            <span class="section-emoji">🌅</span>
-            <h3 class="section-title">背景</h3>
-          </div>
-          <div class="bg-grid">
-            <button
-              v-for="bg in PRESET_BACKGROUNDS"
-              :key="bg.id"
-              class="bg-option"
-              :class="{ active: configStore.config.background === bg.id }"
-              :style="{ background: bg.value, boxShadow: configStore.config.background === bg.id ? '0 0 15px hsl(var(--neon-cyan) / 0.5)' : 'none' }"
-              :title="bg.name"
-              @click="configStore.setBackground(bg.id)"
-            >
-              <!-- 选中标记 -->
-              <div v-if="configStore.config.background === bg.id" class="bg-check">
-                <Check class="bg-check-icon" />
-              </div>
-            </button>
-          </div>
-          
-          <!-- 服务器背景图片 -->
-          <template v-if="serverBackgrounds.length > 0">
-            <div class="section-header sub-header">
-              <Image class="section-icon green" />
-              <h4 class="section-subtitle">服务器图片</h4>
-            </div>
-            <div class="bg-grid">
-              <button
-                v-for="bg in serverBackgrounds"
-                :key="bg.id"
-                class="bg-option bg-image-option"
-                :class="{ active: configStore.config.background === bg.id }"
-                :style="{ backgroundImage: `url(${bg.value})`, boxShadow: configStore.config.background === bg.id ? '0 0 15px hsl(var(--neon-cyan) / 0.5)' : 'none' }"
-                :title="bg.name"
-                @click="configStore.setBackground(bg.id)"
-              >
-                <!-- 选中标记 -->
-                <div v-if="configStore.config.background === bg.id" class="bg-check">
-                  <Check class="bg-check-icon" />
-                </div>
-              </button>
-            </div>
-          </template>
         </section>
 
         <!-- 显示设置 -->
@@ -465,7 +409,7 @@ watch(
   bottom: auto;
   z-index: 200;
   height: auto;
-  max-height: calc(100vh - 6.75rem);
+  max-height: calc((100vh - 6.75rem) / 2);
   width: 360px;
   max-width: calc(100vw - 2rem);
   display: flex;
@@ -493,22 +437,38 @@ watch(
 .panel-leave-from { transform: translateY(0) scale(1); opacity: 1; }
 .panel-leave-to { transform: translateY(-8px) scale(0.88); opacity: 0; }
 
-/* 霓虹边框效果 */
-.panel-border-glow {
+/* 与主界面卡片相同的玻璃透射柔光与玻璃包边 */
+.panel-glass-shine {
   position: absolute;
   inset: 0;
-  left: 0;
-  width: 1px;
-  background: linear-gradient(to bottom, transparent, hsl(var(--neon-cyan) / 0.5), transparent);
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(130% 120% at 0% 0%, hsl(var(--site-card-inner-glow)) 0%, transparent 58%),
+    linear-gradient(135deg, transparent 58%, hsl(var(--site-card-inner-glow)) 100%);
+  opacity: var(--site-card-shine-opacity);
 }
 
-.panel-border-blur {
+.panel-glass-edge {
   position: absolute;
   inset: 0;
-  left: 0;
-  width: 2px;
-  filter: blur(4px);
-  background: linear-gradient(to bottom, transparent, hsl(var(--neon-cyan) / 0.8), transparent);
+  z-index: 6;
+  border-radius: inherit;
+  border: 1px solid transparent;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    hsl(var(--site-card-border-hover)) 0%,
+    hsl(var(--site-card-border)) 32%,
+    transparent 62%,
+    hsl(var(--site-card-border-hover)) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.9;
 }
 
 /* 顶部渐进模糊（澎湃风格）：三层不同半径的模糊由强到弱叠加，向下渐隐 */
@@ -636,6 +596,8 @@ watch(
 
 /* 内容区 */
 .panel-content {
+  position: relative;
+  z-index: 1;
   flex: 1;
   min-height: 0;
   overflow-y: auto;

@@ -51,8 +51,8 @@
   --bg-elevated: 220 12% 96%;
 
   /* 站点卡片专属样式 - 小米柔光玻璃 */
-  --site-card-bg: 210 30% 98% / 0.18;
-  --site-card-bg-hover: 210 30% 100% / 0.30;
+  --site-card-bg: 210 30% 98% / 0.16;
+  --site-card-bg-hover: 210 30% 100% / 0.28;
   --site-card-blur: 30px;
   --site-card-saturation: 185%;
   --site-card-border: 0 0% 100% / 0.42;
@@ -72,8 +72,8 @@
   --site-card-shine-hover: 0.74;
 
   /* 顶部导航/搜索/控件/浮层的柔光玻璃 */
-  --soft-glass-bg: 210 30% 98% / 0.46;
-  --soft-glass-bg-hover: 210 30% 100% / 0.58;
+  --soft-glass-bg: 210 30% 98% / 0.42;
+  --soft-glass-bg-hover: 210 30% 100% / 0.54;
   --soft-glass-blur: 26px;
   --soft-glass-saturation: 180%;
   --soft-glass-border: 0 0% 100% / 0.50;

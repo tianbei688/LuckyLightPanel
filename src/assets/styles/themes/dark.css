@@ -58,8 +58,8 @@
   --bg-elevated: 222 50% 5%;
 
   /* 站点卡片专属样式 - 深色柔光玻璃 */
-  --site-card-bg: 220 18% 13% / 0.28;
-  --site-card-bg-hover: 220 18% 17% / 0.40;
+  --site-card-bg: 220 18% 13% / 0.26;
+  --site-card-bg-hover: 220 18% 17% / 0.38;
   --site-card-blur: 26px;
   --site-card-saturation: 160%;
   --site-card-border: 0 0% 100% / 0.14;
@@ -79,8 +79,8 @@
   --site-card-shine-hover: 0.72;
 
   /* 顶部导航/搜索/控件/浮层的柔光玻璃 */
-  --soft-glass-bg: 220 18% 14% / 0.40;
-  --soft-glass-bg-hover: 220 18% 18% / 0.52;
+  --soft-glass-bg: 220 18% 14% / 0.37;
+  --soft-glass-bg-hover: 220 18% 18% / 0.49;
   --soft-glass-blur: 26px;
   --soft-glass-saturation: 165%;
   --soft-glass-border: 0 0% 100% / 0.16;
