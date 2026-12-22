@@ -16,9 +16,6 @@
   --neon-green: 150 15% 45%;
   --neon-green-rgb: 100, 130, 110;
   
-  /* Docker 主题色 - 素描风格 */
-  --docker-orange: 25 20% 50%;
-  --docker-orange-rgb: 155, 130, 100;
 
   /* 图标区域 - 素描风格滤镜（SVG 边缘抖动 + 纯灰度） */
   --icon-brightness: 0.9;
@@ -196,51 +193,6 @@
 [data-theme="sketch-dark"] .tab-item.active {
   border: 2px solid hsl(var(--text-secondary));
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.1);
-}
-
-/* ============================================
-   内容标签页 - 素描风格
-   ============================================ */
-
-[data-theme="sketch-dark"] .content-tabs {
-  background: hsl(40 8% 15% / 0.95);
-  border: 2px solid hsl(40 12% 30%);
-  border-radius: var(--sketch-border-radius);
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.15);
-}
-
-[data-theme="sketch-dark"] .content-tab {
-  border-radius: var(--sketch-border-radius);
-  color: hsl(var(--text-secondary));
-}
-
-[data-theme="sketch-dark"] .content-tab:hover {
-  background: hsl(40 8% 20%);
-}
-
-[data-theme="sketch-dark"] .content-tab.active {
-  background: hsl(40 10% 25%) !important;
-  color: hsl(var(--text-primary)) !important;
-  border: 2px solid hsl(40 15% 40%);
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.1);
-}
-
-/* 移除标签页的彩色渐变和光晕 */
-[data-theme="sketch-dark"] .content-tab.tab-docker.active,
-[data-theme="sketch-dark"] .content-tab.tab-luckyServices.active {
-  background: hsl(40 10% 25%) !important;
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.1) !important;
-}
-
-[data-theme="sketch-dark"] .content-tab .tab-icon,
-[data-theme="sketch-dark"] .content-tab.tab-docker .tab-icon,
-[data-theme="sketch-dark"] .content-tab.tab-luckyServices .tab-icon {
-  color: hsl(var(--text-secondary)) !important;
-  filter: var(--icon-filter);
-}
-
-[data-theme="sketch-dark"] .content-tab.active .tab-icon {
-  color: hsl(var(--text-primary)) !important;
 }
 
 /* ============================================

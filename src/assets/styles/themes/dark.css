@@ -16,9 +16,6 @@
   --neon-green: 150 80% 40%;
   --neon-green-rgb: 20, 184, 102;
   
-  /* Docker 主题色 - 暗黑模式稍柔和 */
-  --docker-orange: 25 85% 48%;
-  --docker-orange-rgb: 226, 108, 24;
 
   /* 图标区域亮度控制 - 深色模式下降低亮度 */
   --icon-brightness: 0.82;

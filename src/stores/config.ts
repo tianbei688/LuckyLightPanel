@@ -30,16 +30,12 @@ export const PRESET_BACKGROUNDS: PresetBackground[] = [
 
 // 默认分组状态
 const DEFAULT_TAB_GROUPS: TabGroups = {
-  sites: 'all',
-  docker: 'all',
-  luckyServices: 'all'
+  sites: 'all'
 }
 
 // 默认搜索关键字
 const DEFAULT_SEARCH_KEYWORDS: TabSearchKeywords = {
-  sites: '',
-  docker: '',
-  luckyServices: ''
+  sites: ''
 }
 
 // 默认配置
@@ -48,8 +44,6 @@ const DEFAULT_CONFIG: UserConfig = {
   background: 'ocean',
   customBgUrl: '',
   layout: 'normal',
-  dockerLayout: 'list',
-  luckyServicesLayout: 'normal',
   showDescription: true,
   showTime: true,
   showSearch: false,
@@ -126,8 +120,6 @@ export const useConfigStore = defineStore('config', () => {
   // 快捷访问器
   const theme = computed(() => config.value.theme)
   const layout = computed(() => config.value.layout)
-  const dockerLayout = computed(() => config.value.dockerLayout)
-  const luckyServicesLayout = computed(() => config.value.luckyServicesLayout)
   const networkMode = computed(() => config.value.networkMode)
   const currentTab = computed(() => config.value.currentTab)
   
@@ -206,8 +198,7 @@ export const useConfigStore = defineStore('config', () => {
     
     // 应用配置模板中定义的字段
     const validKeys: (keyof UserConfig)[] = [
-      'theme', 'background', 'layout', 'dockerLayout', 'luckyServicesLayout',
-      'networkMode', 'currentTab', 'showDescription', 'showTime',
+      'theme', 'background', 'layout', 'networkMode', 'currentTab', 'showDescription', 'showTime',
       'showSearch', 'showHeader', 'searchEngine', 'customSearchUrl'
     ]
 
@@ -306,16 +297,6 @@ export const useConfigStore = defineStore('config', () => {
   // 设置布局
   function setLayout(layout: LayoutMode) {
     updateConfig('layout', layout)
-  }
-
-  // 设置 Docker 布局
-  function setDockerLayout(layout: LayoutMode) {
-    updateConfig('dockerLayout', layout)
-  }
-
-  // 设置 Lucky 服务布局
-  function setLuckyServicesLayout(layout: LayoutMode) {
-    updateConfig('luckyServicesLayout', layout)
   }
 
   // 设置网络模式
@@ -456,8 +437,6 @@ export const useConfigStore = defineStore('config', () => {
     allBackgrounds,
     theme,
     layout,
-    dockerLayout,
-    luckyServicesLayout,
     networkMode,
     currentTab,
     currentGroup,
@@ -478,8 +457,6 @@ export const useConfigStore = defineStore('config', () => {
     applyServerConfig,
     setTheme,
     setLayout,
-    setDockerLayout,
-    setLuckyServicesLayout,
     setNetworkMode,
     setCurrentTab,
     setCurrentGroup,

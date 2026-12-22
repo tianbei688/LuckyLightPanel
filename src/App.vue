@@ -2,14 +2,10 @@
 import { onMounted, onBeforeUnmount, computed, watch, ref, provide, nextTick } from 'vue'
 import { useNavStore } from '@/stores/nav'
 import { useConfigStore } from '@/stores/config'
-import type { TabType } from '@/types'
 import TechBackground from '@/components/common/TechBackground.vue'
 import LoadingScreen from '@/components/common/LoadingScreen.vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
-import ContentTabs from '@/components/common/ContentTabs.vue'
 import SiteGrid from '@/components/sites/SiteGrid.vue'
-import DockerGrid from '@/components/docker/DockerGrid.vue'
-import ServiceGrid from '@/components/luckyServices/ServiceGrid.vue'
 import SettingsPanel from '@/components/settings/SettingsPanel.vue'
 import BackToTop from '@/components/common/BackToTop.vue'
 import LinkDropdown from '@/components/common/LinkDropdown.vue'
@@ -31,37 +27,10 @@ provide('linkDropdown', {
 
 // 计算属性
 const isLoading = computed(() => navStore.isLoading)
-const currentTab = computed(() => configStore.currentTab)
 
-// 各标签页是否有数据
+// 导航页是否有数据
 const hasSites = computed(() => navStore.sitesEnabled && navStore.allSites.length > 0)
-const hasDocker = computed(() => navStore.dockerEnabled && navStore.allContainers.length > 0)
-const hasLuckyServices = computed(() => navStore.luckyServicesEnabled && navStore.allLuckyServices.length > 0)
 const showHeader = computed(() => configStore.showHeader)
-
-// 获取第一个可用的标签页
-function getFirstAvailableTab(): TabType | null {
-  if (hasSites.value) return 'sites'
-  if (hasDocker.value) return 'docker'
-  if (hasLuckyServices.value) return 'luckyServices'
-  return null
-}
-
-// 检查并修正当前标签页
-function ensureValidTab() {
-  const tab = currentTab.value
-  const isCurrentTabValid = 
-    (tab === 'sites' && hasSites.value) ||
-    (tab === 'docker' && hasDocker.value) ||
-    (tab === 'luckyServices' && hasLuckyServices.value)
-  
-  if (!isCurrentTabValid) {
-    const firstTab = getFirstAvailableTab()
-    if (firstTab) {
-      configStore.setCurrentTab(firstTab)
-    }
-  }
-}
 
 // 拼接图标 URL
 function getIconUrl(path: string) {
@@ -133,8 +102,6 @@ onMounted(async () => {
     await navStore.fetchNetworkType()
   }
   
-  // 检查当前标签页是否有效，无效则切换到第一个可用标签页
-  ensureValidTab()
 })
 
 // ============================================
@@ -207,7 +174,7 @@ onBeforeUnmount(() => {
 })
 
 watch(
-  () => [isLoading.value, currentTab.value, configStore.showHeader] as const,
+  () => [isLoading.value, configStore.showHeader] as const,
   async () => {
     await nextTick()
     observeFilterBar()
@@ -252,22 +219,13 @@ watch(
       <Settings class="floating-settings-icon" />
     </button>
 
-    <!-- 搜索栏（仅在站点页面显示） -->
-    <SearchBar v-if="configStore.showSearch && currentTab === 'sites'" />
+    <!-- 搜索栏 -->
+    <SearchBar v-if="configStore.showSearch" />
 
     <!-- 主区域 -->
     <main class="main-content" :class="{ 'no-header': !showHeader }">
-      <!-- 内容标签页 -->
-      <ContentTabs class="mb-16" />
-
       <!-- 站点网格 -->
-      <SiteGrid v-if="currentTab === 'sites' && hasSites" />
-
-      <!-- Docker 网格 -->
-      <DockerGrid v-else-if="currentTab === 'docker' && hasDocker" />
-
-      <!-- Lucky 服务网格 -->
-      <ServiceGrid v-else-if="currentTab === 'luckyServices' && hasLuckyServices" />
+      <SiteGrid v-if="hasSites" />
     </main>
 
     <!-- 设置面板 -->
@@ -308,13 +266,6 @@ watch(
   
   .main-content.no-header {
     padding-top: 1.5rem;
-  }
-}
-
-/* 移动端 ContentTabs 间距调整 */
-@media (max-width: 480px) {
-  .main-content .mb-16 {
-    margin-bottom: 0.75rem;
   }
 }
 

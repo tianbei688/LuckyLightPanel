@@ -31,12 +31,7 @@
 @import './base/_reset.css';
 
 /* ============ 4. 组件样式 ============ */
-@import './components/_glass.css';
-@import './components/_cards.css';
-@import './components/_buttons.css';
 @import './components/_inputs.css';
-@import './components/_status.css';
-@import './components/_gradients.css';
 
 /* ============ 5. 动画效果 ============ */
 @import './animations/_animations.css';

@@ -16,9 +16,6 @@
   --neon-green: 150 60% 36%;
   --neon-green-rgb: 50, 145, 90;
   
-  /* Docker 主题色 - 浅色模式柔和 */
-  --docker-orange: 25 70% 45%;
-  --docker-orange-rgb: 195, 105, 45;
 
   /* 透明图标占位背景 - 浅色模式使用透明背景 */
   --icon-placeholder-bg: 0 0% 0% / 0.06;

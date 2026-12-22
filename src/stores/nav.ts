@@ -1,30 +1,12 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useConfigStore } from './config'
-import type {
-  NavConfig,
-  SitesData,
-  DockerData,
-  DockerStatsResponse,
-  DockerStat,
-  LuckyServicesData,
-  LuckyServicesStatsResponse,
-  LuckyServiceStat,
-  Site,
-  DockerContainer,
-  LuckyService,
-  Group,
-  NetworkType
-} from '@/types'
+import type { NavConfig, SitesData, Site, Group, NetworkType } from '@/types'
 
-// API 路径
+// 只保留导航页所需的接口
 const API = {
   nav: './backend/nav.json',
   sites: './backend/sites.json',
-  docker: './backend/docker.json',
-  dockerStats: './backend/docker-stats.json',
-  luckyServices: './backend/luckyservices.json',
-  luckyServicesStats: './backend/luckyservices-stats.json',
   networkType: './backend/api/network-type',
   config: './backend/default-config.json'
 }
@@ -40,21 +22,11 @@ export const useNavStore = defineStore('nav', () => {
   // 站点数据
   const sitesData = ref<SitesData | null>(null)
   const networkType = ref<NetworkType>('external')
-  const networkTypeFetchFailed = ref(false)  // 网络类型查询是否失败
+  const networkTypeFetchFailed = ref(false)
   const clientIP = ref('')
 
-  // Docker 数据
-  const dockerData = ref<DockerData | null>(null)
-  const dockerStats = ref<Map<string, DockerStat>>(new Map())
-  const dockerStatsTimer = ref<ReturnType<typeof setInterval> | null>(null)
-
-  // Lucky 服务数据
-  const luckyServicesData = ref<LuckyServicesData | null>(null)
-  const luckyServicesStats = ref<Map<string, LuckyServiceStat>>(new Map())
-  const luckyServicesStatsTimer = ref<ReturnType<typeof setInterval> | null>(null)
-
   // 配置数据
-  const serverConfig = ref<Record<string, any>>({}) // 服务器下发的用户配置
+  const serverConfig = ref<Record<string, any>>({})
 
   // 计算属性：站点分组
   const siteGroups = computed<Group[]>(() => {
@@ -65,28 +37,6 @@ export const useNavStore = defineStore('nav', () => {
   const allSites = computed<Site[]>(() => {
     const sites = sitesData.value?.sites || []
     return sites.filter((s: Site) => s.enable !== false).sort((a: Site, b: Site) => (a.order || 0) - (b.order || 0))
-  })
-
-  // 计算属性：Docker 分组
-  const dockerGroups = computed<Group[]>(() => {
-    return dockerData.value?.groups || []
-  })
-
-  // 计算属性：所有 Docker 容器
-  const allContainers = computed<DockerContainer[]>(() => {
-    const containers = dockerData.value?.containers || []
-    return containers.filter((c: DockerContainer) => c.enable !== false).sort((a: DockerContainer, b: DockerContainer) => (a.order || 0) - (b.order || 0))
-  })
-
-  // 计算属性：Lucky 服务分组
-  const luckyServicesGroups = computed<Group[]>(() => {
-    return luckyServicesData.value?.groups || []
-  })
-
-  // 计算属性：所有 Lucky 服务
-  const allLuckyServices = computed<LuckyService[]>(() => {
-    const services = luckyServicesData.value?.services || []
-    return services.filter((s: LuckyService) => s.enable !== false).sort((a: LuckyService, b: LuckyService) => (a.order || 0) - (b.order || 0))
   })
 
   // 计算属性：面板标题
@@ -109,13 +59,8 @@ export const useNavStore = defineStore('nav', () => {
     return navConfig.value?.settings?.favicon || ''
   })
 
-  // 计算属性：模块启用状态
+  // 站点模块启用状态
   const sitesEnabled = computed(() => navConfig.value?.sitesEnabled !== false)
-  // Site-only build: ignore server flags for both monitoring modules.
-  const allowDocker = false
-  const allowLuckyServices = false
-  const dockerEnabled = computed(() => allowDocker && navConfig.value?.dockerEnabled === true)
-  const luckyServicesEnabled = computed(() => allowLuckyServices && navConfig.value?.luckyServicesEnabled === true)
 
   // 异步加载 JSON
   async function fetchJson<T>(url: string): Promise<T | null> {
@@ -128,7 +73,7 @@ export const useNavStore = defineStore('nav', () => {
     }
   }
 
-  // 加载所有数据
+  // 仅加载导航页数据
   async function loadAllData() {
     isLoading.value = true
     loadError.value = null
@@ -136,15 +81,11 @@ export const useNavStore = defineStore('nav', () => {
     try {
       const results = await Promise.allSettled([
         fetchJson<NavConfig>(API.nav),
-        fetchJson<SitesData>(API.sites),
-        allowDocker ? fetchJson<DockerData>(API.docker) : Promise.resolve(null),
-        allowLuckyServices ? fetchJson<LuckyServicesData>(API.luckyServices) : Promise.resolve(null)
+        fetchJson<SitesData>(API.sites)
       ])
 
-      // 解析结果
       if (results[0].status === 'fulfilled') {
         navConfig.value = results[0].value
-        // 设置服务器背景图片
         const configStore = useConfigStore()
         const bgImages = results[0].value?.settings?.backgroundImages || []
         configStore.setServerBackgrounds(bgImages)
@@ -153,12 +94,6 @@ export const useNavStore = defineStore('nav', () => {
         sitesData.value = results[1].value
         networkType.value = results[1].value.networkType || 'external'
         clientIP.value = results[1].value.clientIP || ''
-      }
-      if (results[2].status === 'fulfilled') {
-        dockerData.value = results[2].value
-      }
-      if (results[3].status === 'fulfilled') {
-        luckyServicesData.value = results[3].value
       }
     } catch (e) {
       loadError.value = String(e)
@@ -176,121 +111,37 @@ export const useNavStore = defineStore('nav', () => {
         if (data.networkType) {
           networkType.value = data.networkType
           clientIP.value = data.clientIP || ''
-          networkTypeFetchFailed.value = false  // 查询成功
-          console.log('Network type updated:', networkType.value, 'Client IP:', clientIP.value)
+          networkTypeFetchFailed.value = false
           return
         }
       }
-      // 响应不 ok 或没有 networkType 数据，视为失败
       networkTypeFetchFailed.value = true
-      console.warn('Failed to fetch network type: invalid response')
-    } catch (error) {
-      networkTypeFetchFailed.value = true  // 查询失败
-      console.warn('Failed to fetch network type:', error)
+    } catch {
+      networkTypeFetchFailed.value = true
     }
   }
 
   // 获取服务器配置
-  // 注意：此接口可能不存在（如开发模式或旧版本后端），需要优雅降级
   async function fetchServerConfig(): Promise<Record<string, any> | null> {
     try {
       const response = await fetch(API.config)
-      if (!response.ok) {
-        // 404/500 等情况，静默失败，使用默认配置
-        console.log('Server config not available (HTTP %d), using defaults', response.status)
-        return null
-      }
+      if (!response.ok) return null
       const data = await response.json()
       if (data.ret === 0) {
         const config = data.config
-        // 检查配置是否有效（存在、非空对象、内容长度足够）
         if (!config || typeof config !== 'object' || Object.keys(config).length === 0 || JSON.stringify(config).length < 20) {
-          console.log('Server config is empty or invalid, using defaults')
           return null
         }
         serverConfig.value = config
-        console.log('Server config loaded:', serverConfig.value)
         return config
-      } else {
-        console.log('Server config returned error (ret=%d), using defaults', data.ret)
       }
-    } catch (error) {
-      // 网络错误、JSON解析错误等，静默失败
-      console.log('Failed to fetch server config, using defaults:', error instanceof Error ? error.message : error)
+    } catch {
+      // 网络错误、JSON 解析错误等，静默失败，使用默认配置
     }
     return null
   }
 
-  // 加载 Docker 统计
-  async function loadDockerStats() {
-    if (!dockerEnabled.value) return
-    const data = await fetchJson<DockerStatsResponse>(API.dockerStats)
-    if (data?.ret === 0 && data.stats) {
-      const newStats = new Map<string, DockerStat>()
-      data.stats.forEach(stat => {
-        newStats.set(stat.containerName, stat)
-      })
-      dockerStats.value = newStats
-    }
-  }
-
-  // 开始 Docker 统计轮询
-  function startDockerStatsPolling() {
-    if (!dockerEnabled.value) return
-    stopDockerStatsPolling()
-    loadDockerStats()
-    dockerStatsTimer.value = setInterval(loadDockerStats, 5000)
-  }
-
-  // 停止 Docker 统计轮询
-  function stopDockerStatsPolling() {
-    if (dockerStatsTimer.value) {
-      clearInterval(dockerStatsTimer.value)
-      dockerStatsTimer.value = null
-    }
-  }
-
-  // 加载 Lucky 服务统计
-  async function loadLuckyServicesStats() {
-    if (!luckyServicesEnabled.value) return
-    const data = await fetchJson<LuckyServicesStatsResponse>(API.luckyServicesStats)
-    if (data?.ret === 0 && data.stats) {
-      const newStats = new Map<string, LuckyServiceStat>()
-      data.stats.forEach(stat => {
-        newStats.set(stat.key, stat)
-      })
-      luckyServicesStats.value = newStats
-    }
-  }
-
-  // 开始 Lucky 服务统计轮询
-  function startLuckyServicesStatsPolling() {
-    if (!luckyServicesEnabled.value) return
-    stopLuckyServicesStatsPolling()
-    loadLuckyServicesStats()
-    luckyServicesStatsTimer.value = setInterval(loadLuckyServicesStats, 5000)
-  }
-
-  // 停止 Lucky 服务统计轮询
-  function stopLuckyServicesStatsPolling() {
-    if (luckyServicesStatsTimer.value) {
-      clearInterval(luckyServicesStatsTimer.value)
-      luckyServicesStatsTimer.value = null
-    }
-  }
-
-  // 获取容器统计
-  function getContainerStats(containerName: string): DockerStat | undefined {
-    return dockerStats.value.get(containerName)
-  }
-
-  // 获取服务统计
-  function getServiceStats(key: string): LuckyServiceStat | undefined {
-    return luckyServicesStats.value.get(key)
-  }
-
   return {
-    // 状态
     isLoading,
     loadError,
     navConfig,
@@ -298,38 +149,16 @@ export const useNavStore = defineStore('nav', () => {
     networkType,
     networkTypeFetchFailed,
     clientIP,
-    dockerData,
-    dockerStats,
-    luckyServicesData,
-    luckyServicesStats,
     serverConfig,
-
-    // 计算属性
     siteGroups,
     allSites,
-    dockerGroups,
-    allContainers,
-    luckyServicesGroups,
-    allLuckyServices,
     panelTitle,
     panelSubtitle,
     panelLogo,
     panelFavicon,
     sitesEnabled,
-    dockerEnabled,
-    luckyServicesEnabled,
-
-    // 方法
     loadAllData,
     fetchNetworkType,
-    fetchServerConfig,
-    loadDockerStats,
-    startDockerStatsPolling,
-    stopDockerStatsPolling,
-    loadLuckyServicesStats,
-    startLuckyServicesStatsPolling,
-    stopLuckyServicesStatsPolling,
-    getContainerStats,
-    getServiceStats
+    fetchServerConfig
   }
 })

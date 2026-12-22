@@ -27,11 +27,6 @@
   --neon-green: 150 100% 50%;
   --neon-green-rgb: 0, 255, 128;
     
-  /* Docker 主题色 */
-  --docker-orange: 25 95% 55%;
-  --docker-orange-rgb: 249, 115, 22;
-  --docker-blue: 200 80% 50%;
-  --docker-blue-rgb: 26, 159, 230;
 
   /* 成功/错误/警告 - 霓虹风格 */
   --success: 150 100% 45%;

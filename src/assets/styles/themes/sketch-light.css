@@ -16,9 +16,6 @@
   --neon-green: 150 20% 38%;
   --neon-green-rgb: 80, 115, 95;
   
-  /* Docker 主题色 - 素描风格 */
-  --docker-orange: 25 30% 45%;
-  --docker-orange-rgb: 150, 115, 80;
 
   /* 图标区域 - 素描风格滤镜（SVG 边缘抖动 + 纯灰度） */
   --icon-brightness: 1.0;
@@ -196,51 +193,6 @@
 [data-theme="sketch-light"] .tab-item.active {
   border: 2px solid hsl(var(--text-secondary));
   box-shadow: 2px 2px 0 rgba(120, 100, 80, 0.08);
-}
-
-/* ============================================
-   内容标签页 - 素描风格
-   ============================================ */
-
-[data-theme="sketch-light"] .content-tabs {
-  background: hsl(45 30% 95% / 0.95);
-  border: 2px solid hsl(40 25% 75%);
-  border-radius: var(--sketch-border-radius);
-  box-shadow: 3px 3px 0 rgba(120, 100, 80, 0.1);
-}
-
-[data-theme="sketch-light"] .content-tab {
-  border-radius: var(--sketch-border-radius);
-  color: hsl(var(--text-secondary));
-}
-
-[data-theme="sketch-light"] .content-tab:hover {
-  background: hsl(45 25% 90%);
-}
-
-[data-theme="sketch-light"] .content-tab.active {
-  background: hsl(45 20% 85%) !important;
-  color: hsl(var(--text-primary)) !important;
-  border: 2px solid hsl(40 20% 60%);
-  box-shadow: 2px 2px 0 rgba(120, 100, 80, 0.08);
-}
-
-/* 移除标签页的彩色渐变和光晕 */
-[data-theme="sketch-light"] .content-tab.tab-docker.active,
-[data-theme="sketch-light"] .content-tab.tab-luckyServices.active {
-  background: hsl(45 20% 85%) !important;
-  box-shadow: 2px 2px 0 rgba(120, 100, 80, 0.08) !important;
-}
-
-[data-theme="sketch-light"] .content-tab .tab-icon,
-[data-theme="sketch-light"] .content-tab.tab-docker .tab-icon,
-[data-theme="sketch-light"] .content-tab.tab-luckyServices .tab-icon {
-  color: hsl(var(--text-secondary)) !important;
-  filter: var(--icon-filter);
-}
-
-[data-theme="sketch-light"] .content-tab.active .tab-icon {
-  color: hsl(var(--text-primary)) !important;
 }
 
 /* ============================================
