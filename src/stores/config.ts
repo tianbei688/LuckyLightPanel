@@ -160,7 +160,21 @@ export const useConfigStore = defineStore('config', () => {
       const stored = localStorage.getItem(STORAGE_KEY)
       if (stored) {
         const parsed = JSON.parse(stored)
-        config.value = { ...DEFAULT_CONFIG, ...parsed }
+        config.value = { ...DEFAULT_CONFIG, ...parsed, currentTab: 'sites' }
+
+        // 站点精简版已经删除 Docker / Lucky 服务标签页。
+        // 旧浏览器 localStorage 里可能还保存着 currentTab='docker' 或 'luckyServices'，
+        // 如果此时继续沿用它对应的分组筛选，站点页会把所有站点都过滤掉，表现为整组板块消失。
+        // 这里强制回到 sites，并确保 sites 分组状态存在。
+        if (!config.value.tabGroups || typeof config.value.tabGroups !== 'object') {
+          config.value.tabGroups = { ...DEFAULT_TAB_GROUPS }
+        } else if (!config.value.tabGroups.sites) {
+          config.value.tabGroups = { ...config.value.tabGroups, sites: 'all' }
+        }
+
+        if (parsed.currentTab !== 'sites' || !parsed.tabGroups?.sites) {
+          saveConfig()
+        }
         hasStoredConfig.value = true
       } else {
         hasStoredConfig.value = false
@@ -198,7 +212,7 @@ export const useConfigStore = defineStore('config', () => {
     
     // 应用配置模板中定义的字段
     const validKeys: (keyof UserConfig)[] = [
-      'theme', 'background', 'layout', 'networkMode', 'currentTab', 'showDescription', 'showTime',
+      'theme', 'background', 'layout', 'networkMode', 'showDescription', 'showTime',
       'showSearch', 'showHeader', 'searchEngine', 'customSearchUrl'
     ]
 
